@@ -33,7 +33,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -216,4 +216,77 @@
         <div class="card" style="margin-top: 20px;">
           <div class="flex-between" style="margin-bottom: 12px;">
             <div>
-              <h3 style="margin: 0;">Lokesh Banking &mdash; Account Statement
+              <h3 style="margin: 0;">Lokesh Banking &mdash; Account Statement</h3>
+              <small style="color: #64748b;">Recent Ledger Entries</small>
+            </div>
+            <button type="button" class="btn btn-outline" onclick="loadStatement()">Refresh Statement</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Txn ID</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                  <th>Date &amp; Time</th>
+                  <th class="text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="statement-tbody">
+                <tr>
+                  <td colspan="5" class="text-center muted">Sign in to view account statement.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Admin Customer Directory -->
+      <section id="admin-view" class="view-section" style="display: none;">
+        <header class="page-header flex-between">
+          <div>
+            <h2>Lokesh Banking &mdash; Admin Directory</h2>
+            <p id="admin-summary">Total Customers: 0 | Total Bank Deposits: &#8377;0.00</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input
+              type="text"
+              id="admin-search"
+              placeholder="Search name, email, account..."
+              oninput="filterAdminTable()"
+              class="search-input"
+            />
+            <button type="button" class="btn btn-dark" onclick="refreshAdminUsers()">Refresh</button>
+            <button type="button" class="btn btn-outline" onclick="lockAdminSession()">Lock Admin</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Customer Name</th>
+                  <th>Email Address</th>
+                  <th>Account Number</th>
+                  <th>IFSC</th>
+                  <th class="text-right">Current Balance</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody">
+                <tr>
+                  <td colspan="6" class="text-center muted">No records loaded yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js?v=6"></script>
+</body>
+</html>

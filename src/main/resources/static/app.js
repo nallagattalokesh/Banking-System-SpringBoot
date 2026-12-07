@@ -3,18 +3,21 @@ let localLedger = [];
 let adminKey = sessionStorage.getItem('lokesh_admin_key') || '';
 let cachedAdminUsers = [];
 
-document.addEventListener('DOMContentLoaded', () => {
+function initBankingApp() {
+  if (window.__lokeshBankingInitialized) return;
+  window.__lokeshBankingInitialized = true;
+
   // Strip stray '?' from URL if a previous form submitted natively
   if (window.location.search === '?') {
     window.history.replaceState({}, document.title, window.location.pathname);
   }
 
-  // Bind form listeners safely so browser never reloads to '/?'
-  const regForm = document.getElementById('register-form');
-  if (regForm) regForm.onsubmit = handleRegister;
-
-  const loginForm = document.getElementById('login-form');
-  if (loginForm) loginForm.onsubmit = handleLogin;
+  // Bind all 5 forms cleanly
+  bindForm('register-form', handleRegister);
+  bindForm('login-form', handleLogin);
+  bindForm('deposit-form', handleDeposit);
+  bindForm('withdraw-form', handleWithdraw);
+  bindForm('transfer-form', handleTransfer);
 
   checkApiHealth();
 
@@ -27,13 +30,29 @@ document.addEventListener('DOMContentLoaded', () => {
       switchView('dashboard-view');
     } catch (e) {
       sessionStorage.removeItem('lokesh_banking_user');
+      sessionStorage.removeItem('lokesh_banking_ledger');
     }
   }
-});
+}
+
+function bindForm(formId, handler) {
+  const form = document.getElementById(formId);
+  if (form) {
+    form.setAttribute('action', 'javascript:void(0);');
+    form.addEventListener('submit', handler);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initBankingApp);
+} else {
+  initBankingApp();
+}
 
 // 1. Health Check (/api/health)
 async function checkApiHealth() {
   const badge = document.getElementById('api-status-badge');
+  if (!badge) return;
   try {
     const res = await fetch('/api/health');
     if (res.ok) {
@@ -71,6 +90,7 @@ function switchView(viewId) {
 
 function showToast(message, type = 'info') {
   const banner = document.getElementById('toast-banner');
+  if (!banner) return;
   banner.textContent = message;
   banner.className = `toast ${type}`;
   banner.style.display = 'block';
@@ -130,12 +150,15 @@ async function parseResponse(res) {
 async function handleRegister(event) {
   if (event) event.preventDefault();
   const btn = document.getElementById('register-btn');
-  btn.disabled = true;
-  btn.textContent = 'Creating Account...';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Creating Account...';
+  }
 
   const fullName = document.getElementById('reg-name').value.trim();
   const email = document.getElementById('reg-email').value.trim();
-  const accountType = document.getElementById('reg-account-type').value;
+  const accountTypeEl = document.getElementById('reg-account-type');
+  const accountType = accountTypeEl ? accountTypeEl.value : 'SAVINGS';
   const password = document.getElementById('reg-password').value;
   const pin = document.getElementById('reg-pin').value.trim();
   const initialDeposit = parseFloat(document.getElementById('reg-deposit').value || '0');
@@ -178,8 +201,10 @@ async function handleRegister(event) {
     console.error('Register error:', err);
     showToast(err.message, 'error');
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'Create Bank Account';
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Create Bank Account';
+    }
   }
   return false;
 }
@@ -188,8 +213,10 @@ async function handleRegister(event) {
 async function handleLogin(event) {
   if (event) event.preventDefault();
   const btn = document.getElementById('login-btn');
-  btn.disabled = true;
-  btn.textContent = 'Signing In...';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Signing In...';
+  }
 
   const email = document.getElementById('login-email').value.trim();
   const password = document.getElementById('login-password').value;
@@ -203,11 +230,7 @@ async function handleLogin(event) {
     const data = await parseResponse(res);
     currentUser = normalizeUserPayload(data, '', email);
 
-    if (Array.isArray(currentUser.transactions)) {
-      localLedger = currentUser.transactions;
-    } else {
-      localLedger = [];
-    }
+    localLedger = Array.isArray(currentUser.transactions) ? currentUser.transactions : [];
 
     persistSession();
     renderDashboard();
@@ -218,8 +241,10 @@ async function handleLogin(event) {
     console.error('Login error:', err);
     showToast(err.message, 'error');
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'Access Dashboard';
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Access Dashboard';
+    }
   }
   return false;
 }
@@ -347,16 +372,21 @@ function recordLedgerEntry(type, description, amount) {
 
 function renderDashboard() {
   if (!currentUser) return;
-  document.getElementById('dash-welcome').textContent = `Welcome, ${currentUser.fullName}`;
-  document.getElementById('dash-account-meta').textContent =
-    `Account No: ${currentUser.accountNumber} | IFSC: ${currentUser.ifsc}`;
-  document.getElementById('dash-balance').textContent = formatINR(currentUser.balance);
-  document.getElementById('dash-acc-num').textContent = currentUser.accountNumber;
+  const welcomeEl = document.getElementById('dash-welcome');
+  const metaEl = document.getElementById('dash-account-meta');
+  const balEl = document.getElementById('dash-balance');
+  const accEl = document.getElementById('dash-acc-num');
+
+  if (welcomeEl) welcomeEl.textContent = `Welcome, ${currentUser.fullName}`;
+  if (metaEl) metaEl.textContent = `Account No: ${currentUser.accountNumber} | IFSC: ${currentUser.ifsc}`;
+  if (balEl) balEl.textContent = formatINR(currentUser.balance);
+  if (accEl) accEl.textContent = currentUser.accountNumber;
   loadStatement();
 }
 
 function loadStatement() {
   const tbody = document.getElementById('statement-tbody');
+  if (!tbody) return;
   if (!localLedger || localLedger.length === 0) {
     tbody.innerHTML =
       '<tr><td colspan="5" class="text-center muted">No transactions in current session yet.</td></tr>';
@@ -442,6 +472,7 @@ async function refreshAdminUsers() {
 function renderAdminTable(users) {
   const tbody = document.getElementById('admin-users-tbody');
   const summary = document.getElementById('admin-summary');
+  if (!tbody) return;
 
   const totalDeposits = users.reduce((sum, u) => {
     const bal =
@@ -453,7 +484,9 @@ function renderAdminTable(users) {
     return sum + bal;
   }, 0);
 
-  summary.textContent = `Total Customers: ${users.length} | Total Bank Deposits: ${formatINR(totalDeposits)}`;
+  if (summary) {
+    summary.textContent = `Total Customers: ${users.length} | Total Bank Deposits: ${formatINR(totalDeposits)}`;
+  }
 
   if (users.length === 0) {
     tbody.innerHTML =
@@ -491,7 +524,8 @@ function renderAdminTable(users) {
 }
 
 function filterAdminTable() {
-  const q = document.getElementById('admin-search').value.toLowerCase().trim();
+  const searchEl = document.getElementById('admin-search');
+  const q = searchEl ? searchEl.value.toLowerCase().trim() : '';
   if (!q) {
     renderAdminTable(cachedAdminUsers);
     return;
