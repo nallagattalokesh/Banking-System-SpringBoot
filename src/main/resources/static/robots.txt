@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lokesh-banking.onrender.com/sitemap.xml
