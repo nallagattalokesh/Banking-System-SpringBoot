@@ -1,336 +1,499 @@
 let currentUser = null;
+let localLedger = [];
+let adminKey = sessionStorage.getItem('lokesh_admin_key') || '';
 let cachedAdminUsers = [];
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener('DOMContentLoaded', () => {
   checkApiHealth();
-  const savedUser = sessionStorage.getItem("lb_current_user");
+
+  const savedUser = sessionStorage.getItem('lokesh_banking_user');
   if (savedUser) {
-    currentUser = JSON.parse(savedUser);
-    renderDashboard();
-    switchView("dashboard-view");
+    try {
+      currentUser = JSON.parse(savedUser);
+      localLedger = JSON.parse(sessionStorage.getItem('lokesh_banking_ledger') || '[]');
+      renderDashboard();
+      switchView('dashboard-view');
+    } catch (e) {
+      sessionStorage.removeItem('lokesh_banking_user');
+    }
   }
 });
 
+// 1. Health Check (/api/health)
 async function checkApiHealth() {
-  const badge = document.getElementById("api-status-badge");
+  const badge = document.getElementById('api-status-badge');
   try {
-    const res = await fetch("/api/users");
-    badge.textContent = res.ok || res.status === 401 || res.status === 404
-      ? "Mode: Spring Boot API Live"
-      : "Mode: Spring Boot API Live";
-  } catch (e) {
-    badge.textContent = "Mode: Offline / Reconnecting";
-    badge.style.color = "#fbbf24";
+    const res = await fetch('/api/health');
+    if (res.ok) {
+      badge.textContent = 'Core Engine: Online (Cloud DB)';
+      badge.className = 'status-badge online';
+    } else {
+      throw new Error('Health check returned non-200');
+    }
+  } catch (err) {
+    badge.textContent = 'Core Engine: Waking Up...';
+    badge.className = 'status-badge offline';
   }
 }
 
+// 2. Navigation & Alerts
 function switchView(viewId) {
-  document.querySelectorAll(".view-section").forEach(sec => {
-    sec.style.display = "none";
-  });
-  document.getElementById(viewId).style.display = "block";
+  if (viewId === 'dashboard-view' && !currentUser) {
+    showToast('Please sign in or open an account first.', 'info');
+    viewId = 'auth-view';
+  }
 
-  document.querySelectorAll(".nav-item").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.view === viewId);
+  document.querySelectorAll('.view-section').forEach((sec) => {
+    sec.style.display = 'none';
+  });
+  const target = document.getElementById(viewId);
+  if (target) {
+    target.style.display = 'block';
+  }
+
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.view === viewId);
   });
 }
 
-function showToast(message, isError = false) {
-  const banner = document.getElementById("toast-banner");
+function showToast(message, type = 'info') {
+  const banner = document.getElementById('toast-banner');
   banner.textContent = message;
-  banner.style.display = "block";
-  banner.style.background = isError ? "#fee2e2" : "#dcfce7";
-  banner.style.color = isError ? "#991b1b" : "#166534";
-  banner.style.borderColor = isError ? "#fca5a5" : "#86efac";
-  setTimeout(() => {
-    banner.style.display = "none";
-  }, 4500);
+  banner.className = `toast ${type}`;
+  banner.style.display = 'block';
+
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => {
+    banner.style.display = 'none';
+  }, 5500);
 }
 
-/* ==================== CUSTOMER AUTH & BANKING ==================== */
+function formatINR(amount) {
+  const num = Number(amount || 0);
+  return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 
+// Normalize user/account fields across backend DTO or Entity responses
+function normalizeUserPayload(data, fallbackName = '', fallbackEmail = '') {
+  const accountObj = data.account || (Array.isArray(data.accounts) ? data.accounts[0] : null) || {};
+  return {
+    id: data.id || data.userId || accountObj.userId || '—',
+    fullName: data.fullName || data.name || data.customerName || fallbackName || 'Customer',
+    email: data.email || fallbackEmail || '',
+    accountNumber:
+      data.accountNumber ||
+      accountObj.accountNumber ||
+      data.accNo ||
+      '—',
+    balance:
+      data.balance !== undefined
+        ? Number(data.balance)
+        : accountObj.balance !== undefined
+        ? Number(accountObj.balance)
+        : 0,
+    ifsc: data.ifsc || accountObj.ifsc || 'LOKB0001024',
+    transactions: data.transactions || accountObj.transactions || null
+  };
+}
+
+async function parseResponse(res) {
+  const text = await res.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : {};
+  } catch (e) {
+    json = { message: text };
+  }
+  if (!res.ok) {
+    const errMsg =
+      (json && (json.message || json.error || json.details)) ||
+      `Request failed (${res.status})`;
+    throw new Error(errMsg);
+  }
+  return json;
+}
+
+// 3. Register Account (/api/auth/register + optional initial /api/transactions/deposit)
 async function handleRegister(event) {
   event.preventDefault();
-  const payload = {
-    fullName: document.getElementById("reg-name").value.trim(),
-    email: document.getElementById("reg-email").value.trim(),
-    password: document.getElementById("reg-password").value,
-    initialDeposit: parseFloat(document.getElementById("reg-deposit").value || "0")
-  };
+  const btn = document.getElementById('register-btn');
+  btn.disabled = true;
+  btn.textContent = 'Creating Account...';
+
+  const fullName = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const accountType = document.getElementById('reg-account-type').value;
+  const password = document.getElementById('reg-password').value;
+  const pin = document.getElementById('reg-pin').value.trim();
+  const initialDeposit = parseFloat(document.getElementById('reg-deposit').value || '0');
 
   try {
-    const res = await fetch("/api/banking/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fullName, email, accountType, password, pin })
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || data.error || "Registration failed");
+    const data = await parseResponse(res);
+    let user = normalizeUserPayload(data, fullName, email);
 
-    currentUser = data;
-    sessionStorage.setItem("lb_current_user", JSON.stringify(currentUser));
-    showToast("Lokesh Banking account created successfully!");
+    localLedger = [];
+
+    // Apply initial deposit if > 0 and backend registered with 0 balance
+    if (initialDeposit > 0 && user.accountNumber && user.accountNumber !== '—' && user.balance === 0) {
+      const depRes = await fetch('/api/transactions/deposit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          accountNumber: user.accountNumber,
+          amount: initialDeposit
+        })
+      });
+      const depData = await parseResponse(depRes);
+      const updated = normalizeUserPayload(depData, user.fullName, user.email);
+      user.balance = updated.balance || initialDeposit;
+      recordLedgerEntry('CREDIT', 'Initial Account Opening Deposit', initialDeposit);
+    } else if (user.balance > 0) {
+      recordLedgerEntry('CREDIT', 'Initial Account Opening Deposit', user.balance);
+    }
+
+    currentUser = user;
+    persistSession();
     renderDashboard();
-    switchView("dashboard-view");
+    switchView('dashboard-view');
+    document.getElementById('register-form').reset();
+    showToast(`Welcome ${currentUser.fullName}! Account ${currentUser.accountNumber} is active.`, 'success');
   } catch (err) {
-    showToast(err.message, true);
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Create Bank Account';
   }
 }
 
+// 4. Customer Login (/api/auth/login)
 async function handleLogin(event) {
   event.preventDefault();
-  const payload = {
-    email: document.getElementById("login-email").value.trim(),
-    password: document.getElementById("login-password").value
-  };
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true;
+  btn.textContent = 'Signing In...';
+
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
 
   try {
-    const res = await fetch("/api/banking/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || data.error || "Invalid credentials");
+    const data = await parseResponse(res);
+    currentUser = normalizeUserPayload(data, '', email);
 
-    currentUser = data;
-    sessionStorage.setItem("lb_current_user", JSON.stringify(currentUser));
-    showToast("Signed in to Lokesh Banking.");
+    if (Array.isArray(currentUser.transactions)) {
+      localLedger = currentUser.transactions;
+    } else {
+      localLedger = [];
+    }
+
+    persistSession();
     renderDashboard();
-    switchView("dashboard-view");
+    switchView('dashboard-view');
+    document.getElementById('login-form').reset();
+    showToast(`Signed in as ${currentUser.fullName}.`, 'success');
   } catch (err) {
-    showToast(err.message, true);
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Access Dashboard';
   }
 }
 
-function logoutUser() {
-  currentUser = null;
-  sessionStorage.removeItem("lb_current_user");
-  switchView("auth-view");
-  showToast("Signed out safely.");
-}
-
-function renderDashboard() {
-  if (!currentUser) return;
-  const name = currentUser.fullName || currentUser.name || "Customer";
-  const accNum = currentUser.accountNumber || "—";
-  const balance = Number(currentUser.balance || 0).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-
-  document.getElementById("dash-welcome").textContent = `Welcome, ${name}`;
-  document.getElementById("dash-account-meta").textContent = `Account No: ${accNum} | IFSC: LOKB0001024`;
-  document.getElementById("dash-balance").textContent = `₹${balance}`;
-  document.getElementById("dash-acc-num").textContent = accNum;
-
-  loadStatement();
-}
-
-async function handleTransaction(event, type) {
+// 5. Deposit (/api/transactions/deposit)
+async function handleDeposit(event) {
   event.preventDefault();
-  if (!currentUser) return showToast("Please sign in first.", true);
+  if (!currentUser) return;
 
-  const inputId = type === "deposit" ? "deposit-amount" : "withdraw-amount";
-  const amount = parseFloat(document.getElementById(inputId).value);
-
+  const amount = parseFloat(document.getElementById('deposit-amount').value);
   try {
-    const res = await fetch(`/api/banking/${type}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    const res = await fetch('/api/transactions/deposit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         accountNumber: currentUser.accountNumber,
         amount: amount
       })
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || data.error || `${type} failed`);
+    const data = await parseResponse(res);
+    const updated = normalizeUserPayload(data, currentUser.fullName, currentUser.email);
+    currentUser.balance =
+      data.balance !== undefined || (data.account && data.account.balance !== undefined)
+        ? updated.balance
+        : currentUser.balance + amount;
 
-    currentUser.balance = data.balance ?? currentUser.balance;
-    sessionStorage.setItem("lb_current_user", JSON.stringify(currentUser));
-    document.getElementById(inputId).value = "";
+    recordLedgerEntry('CREDIT', 'Cash / Online Deposit', amount);
+    persistSession();
     renderDashboard();
-    showToast(`${type === "deposit" ? "Deposit" : "Withdrawal"} of ₹${amount} completed.`);
+    document.getElementById('deposit-amount').value = '';
+    showToast(`Deposited ${formatINR(amount)} successfully.`, 'success');
   } catch (err) {
-    showToast(err.message, true);
+    showToast(err.message, 'error');
   }
 }
 
-async function handleTransfer(event) {
+// 6. Withdraw (/api/transactions/withdraw)
+async function handleWithdraw(event) {
   event.preventDefault();
-  if (!currentUser) return showToast("Please sign in first.", true);
+  if (!currentUser) return;
 
-  const toAccount = document.getElementById("transfer-to").value.trim();
-  const amount = parseFloat(document.getElementById("transfer-amount").value);
+  const amount = parseFloat(document.getElementById('withdraw-amount').value);
+  const pin = document.getElementById('withdraw-pin').value.trim();
 
   try {
-    const res = await fetch("/api/banking/transfer", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    const res = await fetch('/api/transactions/withdraw', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        fromAccountNumber: currentUser.accountNumber,
-        toAccountNumber: toAccount,
-        amount: amount
+        accountNumber: currentUser.accountNumber,
+        amount: amount,
+        pin: pin
       })
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || data.error || "Transfer failed");
+    const data = await parseResponse(res);
+    const updated = normalizeUserPayload(data, currentUser.fullName, currentUser.email);
+    currentUser.balance =
+      data.balance !== undefined || (data.account && data.account.balance !== undefined)
+        ? updated.balance
+        : currentUser.balance - amount;
 
-    currentUser.balance = data.balance ?? currentUser.balance;
-    sessionStorage.setItem("lb_current_user", JSON.stringify(currentUser));
-    document.getElementById("transfer-to").value = "";
-    document.getElementById("transfer-amount").value = "";
+    recordLedgerEntry('DEBIT', 'Account Withdrawal', amount);
+    persistSession();
     renderDashboard();
-    showToast(`Transferred ₹${amount} to ${toAccount}.`);
+    document.getElementById('withdraw-amount').value = '';
+    document.getElementById('withdraw-pin').value = '';
+    showToast(`Withdrew ${formatINR(amount)} successfully.`, 'success');
   } catch (err) {
-    showToast(err.message, true);
+    showToast(err.message, 'error');
   }
 }
 
-async function loadStatement() {
-  if (!currentUser || !currentUser.accountNumber) return;
-  const tbody = document.getElementById("statement-tbody");
+// 7. Transfer (/api/transactions/transfer)
+async function handleTransfer(event) {
+  event.preventDefault();
+  if (!currentUser) return;
+
+  const targetAccount = document.getElementById('transfer-to').value.trim();
+  const amount = parseFloat(document.getElementById('transfer-amount').value);
+  const pin = document.getElementById('transfer-pin').value.trim();
 
   try {
-    const res = await fetch(`/api/banking/transactions/${encodeURIComponent(currentUser.accountNumber)}`);
-    if (!res.ok) return;
-    const txns = await res.json();
+    const res = await fetch('/api/transactions/transfer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sourceAccount: currentUser.accountNumber,
+        targetAccount: targetAccount,
+        amount: amount,
+        pin: pin
+      })
+    });
+    const data = await parseResponse(res);
+    const updated = normalizeUserPayload(data, currentUser.fullName, currentUser.email);
+    currentUser.balance =
+      data.balance !== undefined || (data.account && data.account.balance !== undefined)
+        ? updated.balance
+        : currentUser.balance - amount;
 
-    if (!txns.length) {
-      tbody.innerHTML = `<tr><td colspan="5" class="text-center muted">No transactions recorded yet.</td></tr>`;
-      return;
-    }
+    recordLedgerEntry('DEBIT', `NEFT/IMPS Transfer to ${targetAccount}`, amount);
+    persistSession();
+    renderDashboard();
+    document.getElementById('transfer-to').value = '';
+    document.getElementById('transfer-amount').value = '';
+    document.getElementById('transfer-pin').value = '';
+    showToast(`Transferred ${formatINR(amount)} to ${targetAccount}.`, 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
 
-    tbody.innerHTML = txns.map(t => {
-      const amt = Number(t.amount || 0).toLocaleString("en-IN", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-      const isCredit = String(t.type || "").toUpperCase().includes("DEPOSIT") || String(t.type || "").toUpperCase().includes("CREDIT");
+// 8. Dashboard Rendering & Ledger
+function recordLedgerEntry(type, description, amount) {
+  localLedger.unshift({
+    txnId: 'TXN' + Math.floor(100000 + Math.random() * 900000),
+    type,
+    description,
+    timestamp: new Date().toLocaleString('en-IN'),
+    amount
+  });
+}
+
+function renderDashboard() {
+  if (!currentUser) return;
+  document.getElementById('dash-welcome').textContent = `Welcome, ${currentUser.fullName}`;
+  document.getElementById('dash-account-meta').textContent =
+    `Account No: ${currentUser.accountNumber} | IFSC: ${currentUser.ifsc}`;
+  document.getElementById('dash-balance').textContent = formatINR(currentUser.balance);
+  document.getElementById('dash-acc-num').textContent = currentUser.accountNumber;
+  loadStatement();
+}
+
+function loadStatement() {
+  const tbody = document.getElementById('statement-tbody');
+  if (!localLedger || localLedger.length === 0) {
+    tbody.innerHTML =
+      '<tr><td colspan="5" class="text-center muted">No transactions in current session yet.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = localLedger
+    .map((tx) => {
+      const txnId = tx.txnId || tx.transactionId || tx.id || '—';
+      const rawType = (tx.type || tx.transactionType || 'TXN').toUpperCase();
+      const isCredit = rawType.includes('CREDIT') || rawType.includes('DEPOSIT');
+      const desc = tx.description || tx.remarks || rawType;
+      const time = tx.timestamp || tx.createdAt || tx.date || '—';
+      const amt = Number(tx.amount || 0);
+
       return `
         <tr>
-          <td class="mono">#${escapeHtml(String(t.id || "-"))}</td>
-          <td><strong>${escapeHtml(String(t.type || "-"))}</strong></td>
-          <td>${escapeHtml(String(t.description || "Lokesh Banking Ledger"))}</td>
-          <td>${escapeHtml(String(t.timestamp || t.createdAt || "-"))}</td>
-          <td class="text-right ${isCredit ? "text-green" : "text-red"}">
-            ${isCredit ? "+" : "-"}₹${amt}
+          <td class="mono">${txnId}</td>
+          <td><span class="badge ${isCredit ? 'badge-credit' : 'badge-debit'}">${rawType}</span></td>
+          <td>${desc}</td>
+          <td>${time}</td>
+          <td class="text-right ${isCredit ? 'text-green' : 'text-red'}">
+            ${isCredit ? '+' : '-'}${formatINR(amt)}
           </td>
         </tr>
       `;
-    }).join("");
-  } catch (err) {
-    console.error(err);
-  }
+    })
+    .join('');
 }
 
-/* ==================== ADMIN DIRECTORY ==================== */
+function persistSession() {
+  sessionStorage.setItem('lokesh_banking_user', JSON.stringify(currentUser));
+  sessionStorage.setItem('lokesh_banking_ledger', JSON.stringify(localLedger));
+}
 
+function logoutUser() {
+  currentUser = null;
+  localLedger = [];
+  sessionStorage.removeItem('lokesh_banking_user');
+  sessionStorage.removeItem('lokesh_banking_ledger');
+  switchView('auth-view');
+  showToast('Signed out safely.', 'info');
+}
+
+// 9. Secured Admin Directory (/api/admin/users with X-Admin-Key)
 async function openAdminDirectory() {
-  let adminKey = sessionStorage.getItem("lb_admin_key");
   if (!adminKey) {
-    adminKey = prompt("Enter Lokesh Banking Admin Secret Key:");
-    if (!adminKey) return;
-    sessionStorage.setItem("lb_admin_key", adminKey.trim());
+    const entered = prompt('Enter Lokesh Banking Admin Secret Key:');
+    if (!entered || !entered.trim()) {
+      return;
+    }
+    adminKey = entered.trim();
   }
-  await fetchAndRenderAdminUsers(adminKey);
+
+  const ok = await refreshAdminUsers();
+  if (ok) {
+    sessionStorage.setItem('lokesh_admin_key', adminKey);
+    switchView('admin-view');
+  } else {
+    adminKey = '';
+    sessionStorage.removeItem('lokesh_admin_key');
+  }
 }
 
 async function refreshAdminUsers() {
-  const adminKey = sessionStorage.getItem("lb_admin_key");
-  if (!adminKey) return openAdminDirectory();
-  await fetchAndRenderAdminUsers(adminKey);
-}
-
-function lockAdminSession() {
-  sessionStorage.removeItem("lb_admin_key");
-  cachedAdminUsers = [];
-  switchView("auth-view");
-  showToast("Admin session locked.");
-}
-
-async function fetchAndRenderAdminUsers(adminKey) {
   try {
-    const res = await fetch("/api/admin/users", {
-      method: "GET",
+    const res = await fetch('/api/admin/users', {
+      method: 'GET',
       headers: {
-        "X-Admin-Key": adminKey,
-        "Accept": "application/json"
+        'X-Admin-Key': adminKey
       }
     });
-
-    if (res.status === 401) {
-      sessionStorage.removeItem("lb_admin_key");
-      showToast("Unauthorized: Invalid Admin Secret Key.", true);
-      return;
-    }
-
-    if (!res.ok) {
-      throw new Error("HTTP " + res.status);
-    }
-
-    const data = await res.json();
-    cachedAdminUsers = data.users || [];
-
-    const totalFormatted = Number(data.totalDeposits || 0).toLocaleString("en-IN", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
-    document.getElementById("admin-summary").textContent =
-      `Total Customers: ${data.totalUsers} | Total Bank Deposits: ₹${totalFormatted}`;
-
-    renderAdminRows(cachedAdminUsers);
-    switchView("admin-view");
+    const data = await parseResponse(res);
+    cachedAdminUsers = Array.isArray(data) ? data : data.users || [];
+    renderAdminTable(cachedAdminUsers);
+    return true;
   } catch (err) {
-    showToast("Failed to load admin directory: " + err.message, true);
+    showToast(err.message || 'Invalid Admin Key or unauthorized access.', 'error');
+    return false;
   }
 }
 
-function renderAdminRows(users) {
-  const tbody = document.getElementById("admin-users-tbody");
-  if (!users.length) {
-    tbody.innerHTML = `<tr><td colspan="6" class="text-center muted">No customer records found.</td></tr>`;
+function renderAdminTable(users) {
+  const tbody = document.getElementById('admin-users-tbody');
+  const summary = document.getElementById('admin-summary');
+
+  const totalDeposits = users.reduce((sum, u) => {
+    const bal =
+      u.balance !== undefined
+        ? Number(u.balance)
+        : u.account && u.account.balance !== undefined
+        ? Number(u.account.balance)
+        : 0;
+    return sum + bal;
+  }, 0);
+
+  summary.textContent = `Total Customers: ${users.length} | Total Bank Deposits: ${formatINR(totalDeposits)}`;
+
+  if (users.length === 0) {
+    tbody.innerHTML =
+      '<tr><td colspan="6" class="text-center muted">No customer accounts found.</td></tr>';
     return;
   }
 
-  tbody.innerHTML = users.map(u => {
-    const bal = Number(u.balance || 0).toLocaleString("en-IN", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
-    return `
-      <tr>
-        <td class="mono"><strong>#${escapeHtml(String(u.id))}</strong></td>
-        <td>${escapeHtml(u.fullName || "-")}</td>
-        <td>${escapeHtml(u.email || "-")}</td>
-        <td class="mono">${escapeHtml(u.accountNumber || "N/A")}</td>
-        <td class="mono">LOKB0001024</td>
-        <td class="text-right text-green"><strong>₹${bal}</strong></td>
-      </tr>
-    `;
-  }).join("");
+  tbody.innerHTML = users
+    .map((u) => {
+      const id = u.id || u.userId || '—';
+      const name = u.fullName || u.name || '—';
+      const email = u.email || '—';
+      const accNo =
+        u.accountNumber || (u.account && u.account.accountNumber) || '—';
+      const ifsc = u.ifsc || (u.account && u.account.ifsc) || 'LOKB0001024';
+      const bal =
+        u.balance !== undefined
+          ? Number(u.balance)
+          : u.account && u.account.balance !== undefined
+          ? Number(u.account.balance)
+          : 0;
+
+      return `
+        <tr>
+          <td class="mono">${id}</td>
+          <td><strong>${name}</strong></td>
+          <td>${email}</td>
+          <td class="mono">${accNo}</td>
+          <td class="mono">${ifsc}</td>
+          <td class="text-right text-green"><strong>${formatINR(bal)}</strong></td>
+        </tr>
+      `;
+    })
+    .join('');
 }
 
 function filterAdminTable() {
-  const query = (document.getElementById("admin-search").value || "").toLowerCase().trim();
-  if (!query) {
-    renderAdminRows(cachedAdminUsers);
+  const q = document.getElementById('admin-search').value.toLowerCase().trim();
+  if (!q) {
+    renderAdminTable(cachedAdminUsers);
     return;
   }
-  const filtered = cachedAdminUsers.filter(u =>
-    String(u.fullName || "").toLowerCase().includes(query) ||
-    String(u.email || "").toLowerCase().includes(query) ||
-    String(u.accountNumber || "").toLowerCase().includes(query)
-  );
-  renderAdminRows(filtered);
+
+  const filtered = cachedAdminUsers.filter((u) => {
+    const name = (u.fullName || u.name || '').toLowerCase();
+    const email = (u.email || '').toLowerCase();
+    const accNo = String(
+      u.accountNumber || (u.account && u.account.accountNumber) || ''
+    ).toLowerCase();
+    return name.includes(q) || email.includes(q) || accNo.includes(q);
+  });
+
+  renderAdminTable(filtered);
 }
 
-function escapeHtml(str) {
-  return str.replace(/[&<>"']/g, ch => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[ch]));
+function lockAdminSession() {
+  adminKey = '';
+  cachedAdminUsers = [];
+  sessionStorage.removeItem('lokesh_admin_key');
+  switchView(currentUser ? 'dashboard-view' : 'auth-view');
+  showToast('Admin session locked.', 'info');
 }

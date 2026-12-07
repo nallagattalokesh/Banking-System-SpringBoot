@@ -1,40 +1,40 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-	  <meta charset="UTF-8" />
-	  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	  <title>Lokesh Banking — Digital Core Banking Portal by Nallagatta Lokesh</title>
-	  <meta name="description" content="Lokesh Banking is a full-stack digital core banking web application built by Nallagatta Lokesh using Java, Spring Boot, and PostgreSQL. Open accounts, transfer funds, and view statements online." />
-	  <meta name="keywords" content="Lokesh Banking, Nallagatta Lokesh, Spring Boot Banking Project, Core Banking Portal, LOKB0001024" />
-	  <meta name="author" content="Nallagatta Lokesh" />
-	  <link rel="canonical" href="https://lokesh-banking.onrender.com/" />
-	
-	  <!-- Open Graph (for LinkedIn, WhatsApp & Google previews) -->
-	  <meta name="google-site-verification" content="ZapGg-RgHYHA44jC2-SCvgjTD2qrVluRylUliNBsk08" />
-	  <meta property="og:title" content="Lokesh Banking — Digital Core Banking Portal" />
-	  <meta property="og:description" content="Full-stack Spring Boot & PostgreSQL banking application developed by Nallagatta Lokesh." />
-	  <meta property="og:url" content="https://lokesh-banking.onrender.com/" />
-	  <meta property="og:type" content="website" />
-	
-	  <!-- Structured Data for Google Search -->
-	  <script type="application/ld+json">
-	  {
-	    "@context": "https://schema.org",
-	    "@type": "WebApplication",
-	    "name": "Lokesh Banking",
-	    "url": "https://lokesh-banking.onrender.com/",
-	    "author": {
-	      "@type": "Person",
-	      "name": "Nallagatta Lokesh",
-	      "url": "https://github.com/nallagattalokesh"
-	    },
-	    "applicationCategory": "FinanceApplication",
-	    "description": "Digital core banking portal built with Java, Spring Boot, and PostgreSQL."
-	  }
-	  </script>
-	
-	  <link rel="stylesheet" href="style.css" />
-	</head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lokesh Banking — Digital Core Banking Portal by Nallagatta Lokesh</title>
+  <meta name="description" content="Lokesh Banking is a full-stack digital core banking web application built by Nallagatta Lokesh using Java, Spring Boot, and PostgreSQL. Open accounts, transfer funds, and view statements online." />
+  <meta name="keywords" content="Lokesh Banking, Nallagatta Lokesh, Spring Boot Banking Project, Core Banking Portal, LOKB0001024" />
+  <meta name="author" content="Nallagatta Lokesh" />
+  <link rel="canonical" href="https://lokesh-banking.onrender.com/" />
+
+  <!-- Google Search Console Verification & Open Graph -->
+  <meta name="google-site-verification" content="ZapGg-RgHYHA44jC2-SCvgjTD2qrVluRylUliNBsk08" />
+  <meta property="og:title" content="Lokesh Banking — Digital Core Banking Portal" />
+  <meta property="og:description" content="Full-stack Spring Boot & PostgreSQL banking application developed by Nallagatta Lokesh." />
+  <meta property="og:url" content="https://lokesh-banking.onrender.com/" />
+  <meta property="og:type" content="website" />
+
+  <!-- Structured Data for Google Search -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Lokesh Banking",
+    "url": "https://lokesh-banking.onrender.com/",
+    "author": {
+      "@type": "Person",
+      "name": "Nallagatta Lokesh",
+      "url": "https://github.com/nallagattalokesh"
+    },
+    "applicationCategory": "FinanceApplication",
+    "description": "Digital core banking portal built with Java, Spring Boot, and PostgreSQL."
+  }
+  </script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
 <body>
   <div class="app-shell">
     <!-- Sidebar -->
@@ -95,14 +95,25 @@
                 <input type="email" id="reg-email" placeholder="lokesh@example.com" required />
               </div>
               <div class="form-group">
+                <label for="reg-account-type">Account Type</label>
+                <select id="reg-account-type">
+                  <option value="SAVINGS" selected>Savings Account</option>
+                  <option value="CURRENT">Current Account</option>
+                </select>
+              </div>
+              <div class="form-group">
                 <label for="reg-password">Password</label>
                 <input type="password" id="reg-password" placeholder="Create password" required />
+              </div>
+              <div class="form-group">
+                <label for="reg-pin">4-Digit Security PIN</label>
+                <input type="password" id="reg-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="e.g. 1234" required />
               </div>
               <div class="form-group">
                 <label for="reg-deposit">Initial Deposit (₹)</label>
                 <input type="number" id="reg-deposit" min="0" step="0.01" value="5000" required />
               </div>
-              <button type="submit" class="btn btn-primary full-width">Create Bank Account</button>
+              <button type="submit" id="register-btn" class="btn btn-primary full-width">Create Bank Account</button>
             </form>
           </div>
 
@@ -118,7 +129,7 @@
                 <label for="login-password">Password</label>
                 <input type="password" id="login-password" placeholder="Enter password" required />
               </div>
-              <button type="submit" class="btn btn-dark full-width">Access Dashboard</button>
+              <button type="submit" id="login-btn" class="btn btn-dark full-width">Access Dashboard</button>
             </form>
           </div>
         </div>
@@ -155,9 +166,9 @@
           <!-- Deposit -->
           <div class="card">
             <h4>Deposit Funds</h4>
-            <form onsubmit="handleTransaction(event, 'deposit')">
+            <form onsubmit="handleDeposit(event)">
               <div class="form-group">
-                <label>Amount (₹)</label>
+                <label for="deposit-amount">Amount (₹)</label>
                 <input type="number" id="deposit-amount" min="1" step="0.01" placeholder="1000" required />
               </div>
               <button type="submit" class="btn btn-primary full-width">Deposit</button>
@@ -167,10 +178,14 @@
           <!-- Withdraw -->
           <div class="card">
             <h4>Withdraw Funds</h4>
-            <form onsubmit="handleTransaction(event, 'withdraw')">
+            <form onsubmit="handleWithdraw(event)">
               <div class="form-group">
-                <label>Amount (₹)</label>
+                <label for="withdraw-amount">Amount (₹)</label>
                 <input type="number" id="withdraw-amount" min="1" step="0.01" placeholder="500" required />
+              </div>
+              <div class="form-group">
+                <label for="withdraw-pin">4-Digit Security PIN</label>
+                <input type="password" id="withdraw-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="Enter PIN" required />
               </div>
               <button type="submit" class="btn btn-dark full-width">Withdraw</button>
             </form>
@@ -181,93 +196,9 @@
             <h4>NEFT / IMPS Transfer</h4>
             <form onsubmit="handleTransfer(event)">
               <div class="form-group">
-                <label>Beneficiary Account No.</label>
+                <label for="transfer-to">Beneficiary Account No.</label>
                 <input type="text" id="transfer-to" placeholder="Target Account Number" required />
               </div>
               <div class="form-group">
-                <label>Amount (₹)</label>
-                <input type="number" id="transfer-amount" min="1" step="0.01" placeholder="500" required />
-              </div>
-              <button type="submit" class="btn btn-primary full-width">Send Money</button>
-            </form>
-          </div>
-        </div>
-
-        <!-- Account Statement -->
-        <div class="card" style="margin-top: 20px;">
-          <div class="flex-between" style="margin-bottom: 12px;">
-            <div>
-              <h3 style="margin: 0;">Lokesh Banking — Account Statement</h3>
-              <small style="color: #64748b;">Recent Ledger Entries</small>
-            </div>
-            <button class="btn btn-outline" onclick="loadStatement()">Refresh Statement</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Txn ID</th>
-                  <th>Type</th>
-                  <th>Description</th>
-                  <th>Date & Time</th>
-                  <th class="text-right">Amount</th>
-                </tr>
-              </thead>
-              <tbody id="statement-tbody">
-                <tr>
-                  <td colspan="5" class="text-center muted">Sign in to view account statement.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- VIEW 3: Admin Customer Directory -->
-      <section id="admin-view" class="view-section" style="display: none;">
-        <header class="page-header flex-between">
-          <div>
-            <h2>Lokesh Banking — Admin Directory</h2>
-            <p id="admin-summary">Total Customers: 0 | Total Bank Deposits: ₹0.00</p>
-          </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <input
-              type="text"
-              id="admin-search"
-              placeholder="Search name, email, account..."
-              oninput="filterAdminTable()"
-              class="search-input"
-            />
-            <button class="btn btn-dark" onclick="refreshAdminUsers()">Refresh</button>
-            <button class="btn btn-outline" onclick="lockAdminSession()">Lock Admin</button>
-          </div>
-        </header>
-
-        <div class="card">
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>User ID</th>
-                  <th>Customer Name</th>
-                  <th>Email Address</th>
-                  <th>Account Number</th>
-                  <th>IFSC</th>
-                  <th class="text-right">Current Balance</th>
-                </tr>
-              </thead>
-              <tbody id="admin-users-tbody">
-                <tr>
-                  <td colspan="6" class="text-center muted">No records loaded yet.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <script src="app.js"></script>
-</body>
-</html>
+                <label for="transfer-amount">Amount (₹)</label>
+                <input type="number" id="transfer-amount" min="1" step="0.01" placeholder
