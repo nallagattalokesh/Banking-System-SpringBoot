@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:9090/api";
+const API_BASE_URL = "/api";
 let useLiveBackend = false;
 
 let state = {
@@ -242,7 +242,7 @@ function renderDashboard() {
 
 function exportStatement() {
   const lines = [
-    `NOVATRUST BANK - ACCOUNT STATEMENT`,
+    `LOKESH BANKING - ACCOUNT STATEMENT`,
     `Holder: ${state.user.fullName} | A/C: ${state.account.accountNumber}`,
     `Available Balance: INR ${Number(state.account.balance).toFixed(2)}`,
     `------------------------------------------------------------`,
