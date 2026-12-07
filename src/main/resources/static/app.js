@@ -4,6 +4,18 @@ let adminKey = sessionStorage.getItem('lokesh_admin_key') || '';
 let cachedAdminUsers = [];
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Strip stray '?' from URL if a previous form submitted natively
+  if (window.location.search === '?') {
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+
+  // Bind form listeners safely so browser never reloads to '/?'
+  const regForm = document.getElementById('register-form');
+  if (regForm) regForm.onsubmit = handleRegister;
+
+  const loginForm = document.getElementById('login-form');
+  if (loginForm) loginForm.onsubmit = handleLogin;
+
   checkApiHealth();
 
   const savedUser = sessionStorage.getItem('lokesh_banking_user');
@@ -28,11 +40,12 @@ async function checkApiHealth() {
       badge.textContent = 'Core Engine: Online (Cloud DB)';
       badge.className = 'status-badge online';
     } else {
-      throw new Error('Health check returned non-200');
+      throw new Error('Health check returned ' + res.status);
     }
   } catch (err) {
     badge.textContent = 'Core Engine: Waking Up...';
     badge.className = 'status-badge offline';
+    setTimeout(checkApiHealth, 4000);
   }
 }
 
@@ -65,26 +78,26 @@ function showToast(message, type = 'info') {
   clearTimeout(window.__toastTimer);
   window.__toastTimer = setTimeout(() => {
     banner.style.display = 'none';
-  }, 5500);
+  }, 6000);
 }
 
 function formatINR(amount) {
   const num = Number(amount || 0);
-  return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return '\u20B9' + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 // Normalize user/account fields across backend DTO or Entity responses
 function normalizeUserPayload(data, fallbackName = '', fallbackEmail = '') {
   const accountObj = data.account || (Array.isArray(data.accounts) ? data.accounts[0] : null) || {};
   return {
-    id: data.id || data.userId || accountObj.userId || '—',
+    id: data.id || data.userId || accountObj.userId || '\u2014',
     fullName: data.fullName || data.name || data.customerName || fallbackName || 'Customer',
     email: data.email || fallbackEmail || '',
     accountNumber:
       data.accountNumber ||
       accountObj.accountNumber ||
       data.accNo ||
-      '—',
+      '\u2014',
     balance:
       data.balance !== undefined
         ? Number(data.balance)
@@ -115,7 +128,7 @@ async function parseResponse(res) {
 
 // 3. Register Account (/api/auth/register + optional initial /api/transactions/deposit)
 async function handleRegister(event) {
-  event.preventDefault();
+  if (event) event.preventDefault();
   const btn = document.getElementById('register-btn');
   btn.disabled = true;
   btn.textContent = 'Creating Account...';
@@ -138,8 +151,7 @@ async function handleRegister(event) {
 
     localLedger = [];
 
-    // Apply initial deposit if > 0 and backend registered with 0 balance
-    if (initialDeposit > 0 && user.accountNumber && user.accountNumber !== '—' && user.balance === 0) {
+    if (initialDeposit > 0 && user.accountNumber && user.accountNumber !== '\u2014' && user.balance === 0) {
       const depRes = await fetch('/api/transactions/deposit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -163,16 +175,18 @@ async function handleRegister(event) {
     document.getElementById('register-form').reset();
     showToast(`Welcome ${currentUser.fullName}! Account ${currentUser.accountNumber} is active.`, 'success');
   } catch (err) {
+    console.error('Register error:', err);
     showToast(err.message, 'error');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Create Bank Account';
   }
+  return false;
 }
 
 // 4. Customer Login (/api/auth/login)
 async function handleLogin(event) {
-  event.preventDefault();
+  if (event) event.preventDefault();
   const btn = document.getElementById('login-btn');
   btn.disabled = true;
   btn.textContent = 'Signing In...';
@@ -201,17 +215,19 @@ async function handleLogin(event) {
     document.getElementById('login-form').reset();
     showToast(`Signed in as ${currentUser.fullName}.`, 'success');
   } catch (err) {
+    console.error('Login error:', err);
     showToast(err.message, 'error');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Access Dashboard';
   }
+  return false;
 }
 
 // 5. Deposit (/api/transactions/deposit)
 async function handleDeposit(event) {
-  event.preventDefault();
-  if (!currentUser) return;
+  if (event) event.preventDefault();
+  if (!currentUser) return false;
 
   const amount = parseFloat(document.getElementById('deposit-amount').value);
   try {
@@ -238,12 +254,13 @@ async function handleDeposit(event) {
   } catch (err) {
     showToast(err.message, 'error');
   }
+  return false;
 }
 
 // 6. Withdraw (/api/transactions/withdraw)
 async function handleWithdraw(event) {
-  event.preventDefault();
-  if (!currentUser) return;
+  if (event) event.preventDefault();
+  if (!currentUser) return false;
 
   const amount = parseFloat(document.getElementById('withdraw-amount').value);
   const pin = document.getElementById('withdraw-pin').value.trim();
@@ -274,12 +291,13 @@ async function handleWithdraw(event) {
   } catch (err) {
     showToast(err.message, 'error');
   }
+  return false;
 }
 
 // 7. Transfer (/api/transactions/transfer)
 async function handleTransfer(event) {
-  event.preventDefault();
-  if (!currentUser) return;
+  if (event) event.preventDefault();
+  if (!currentUser) return false;
 
   const targetAccount = document.getElementById('transfer-to').value.trim();
   const amount = parseFloat(document.getElementById('transfer-amount').value);
@@ -313,6 +331,7 @@ async function handleTransfer(event) {
   } catch (err) {
     showToast(err.message, 'error');
   }
+  return false;
 }
 
 // 8. Dashboard Rendering & Ledger
@@ -346,11 +365,11 @@ function loadStatement() {
 
   tbody.innerHTML = localLedger
     .map((tx) => {
-      const txnId = tx.txnId || tx.transactionId || tx.id || '—';
+      const txnId = tx.txnId || tx.transactionId || tx.id || '\u2014';
       const rawType = (tx.type || tx.transactionType || 'TXN').toUpperCase();
       const isCredit = rawType.includes('CREDIT') || rawType.includes('DEPOSIT');
       const desc = tx.description || tx.remarks || rawType;
-      const time = tx.timestamp || tx.createdAt || tx.date || '—';
+      const time = tx.timestamp || tx.createdAt || tx.date || '\u2014';
       const amt = Number(tx.amount || 0);
 
       return `
@@ -444,11 +463,11 @@ function renderAdminTable(users) {
 
   tbody.innerHTML = users
     .map((u) => {
-      const id = u.id || u.userId || '—';
-      const name = u.fullName || u.name || '—';
-      const email = u.email || '—';
+      const id = u.id || u.userId || '\u2014';
+      const name = u.fullName || u.name || '\u2014';
+      const email = u.email || '\u2014';
       const accNo =
-        u.accountNumber || (u.account && u.account.accountNumber) || '—';
+        u.accountNumber || (u.account && u.account.accountNumber) || '\u2014';
       const ifsc = u.ifsc || (u.account && u.account.ifsc) || 'LOKB0001024';
       const bal =
         u.balance !== undefined
