@@ -3,187 +3,238 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lokesh Banking | Digital Banking Portal</title>
+  <title>Lokesh Banking — Core Banking Portal</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- AUTHENTICATION VIEW -->
-  <div id="auth-section" class="auth-container">
-    <div class="auth-card">
-      <div class="brand-header">
-        <div class="logo-badge">LB</div>
-        <h1>Lokesh Banking</h1>
-        <p>Secure Core Banking & Transaction Portal</p>
-      </div>
-
-      <div class="tabs">
-        <button id="tab-login" class="tab active" onclick="switchAuthTab('login')">Sign In</button>
-        <button id="tab-register" class="tab" onclick="switchAuthTab('register')">Open Account</button>
-      </div>
-
-      <!-- Login Form -->
-      <form id="login-form" onsubmit="handleLogin(event)">
-        <div class="input-group">
-          <label>Email Address</label>
-          <input type="email" id="login-email" placeholder="lokesh@bank.com" required />
-        </div>
-        <div class="input-group">
-          <label>Password</label>
-          <input type="password" id="login-password" placeholder="••••••••" required />
-        </div>
-        <button type="submit" class="btn-primary">Access Dashboard</button>
-        <p class="hint">Click "Open Account" first to create a live database user</p>
-      </form>
-
-      <!-- Register Form -->
-      <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
-        <div class="input-group">
-          <label>Full Name</label>
-          <input type="text" id="reg-name" placeholder="Lokesh Nallagatta" required />
-        </div>
-        <div class="input-group">
-          <label>Email Address</label>
-          <input type="email" id="reg-email" placeholder="lokesh@bank.com" required />
-        </div>
-        <div class="input-group">
-          <label>Account Type</label>
-          <select id="reg-type">
-            <option value="SAVINGS">Savings Account</option>
-            <option value="CURRENT">Current Account</option>
-          </select>
-        </div>
-        <div class="input-row">
-          <div class="input-group">
-            <label>Password</label>
-            <input type="password" id="reg-password" placeholder="Min 6 chars" required />
-          </div>
-          <div class="input-group">
-            <label>4-Digit Txn PIN</label>
-            <input type="password" id="reg-pin" maxlength="4" pattern="\d{4}" placeholder="1234" required />
-          </div>
-        </div>
-        <button type="submit" class="btn-primary">Create Bank Account</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MAIN BANKING DASHBOARD -->
-  <div id="dashboard-section" class="dashboard-layout hidden">
+  <div class="app-shell">
+    <!-- Sidebar -->
     <aside class="sidebar">
-      <div class="sidebar-brand">
+      <div class="brand">
         <div class="logo-badge">LB</div>
-        <span>Lokesh Banking</span>
+        <div>
+          <h1>Lokesh Banking</h1>
+          <span class="ifsc-tag">IFSC: LOKB0001024</span>
+        </div>
       </div>
+
+      <div id="api-status-badge" class="status-badge">
+        Mode: Connecting...
+      </div>
+
       <nav class="nav-menu">
-        <button class="nav-item active" onclick="showPanel('overview', this)">Overview & Ledger</button>
-        <button class="nav-item" onclick="showPanel('deposit', this)">Deposit / Withdraw</button>
-        <button class="nav-item" onclick="showPanel('transfer', this)">Fund Transfer</button>
+        <button class="nav-item active" data-view="auth-view" onclick="switchView('auth-view')">
+          Open Account / Login
+        </button>
+        <button class="nav-item" data-view="dashboard-view" onclick="switchView('dashboard-view')">
+          Account Dashboard
+        </button>
+        <button class="nav-item" data-view="admin-view" onclick="openAdminDirectory()">
+          Admin Directory
+        </button>
       </nav>
+
       <div class="sidebar-footer">
-        <div class="api-status" id="api-mode-badge">Mode: Checking API...</div>
-        <button class="btn-logout" onclick="logout()">Sign Out</button>
+        <p>Core Banking Engine</p>
+        <small>Branch: Main Digital Hub</small>
       </div>
     </aside>
 
+    <!-- Main Content -->
     <main class="main-content">
-      <header class="topbar">
-        <div>
-          <h2 id="welcome-user">Welcome back</h2>
-          <span class="subtext" id="account-meta">A/C: -- | Type: --</span>
-        </div>
-        <div class="status-pill">ACTIVE ACCOUNT</div>
-      </header>
+      <!-- Top Alert Banner -->
+      <div id="toast-banner" class="toast" style="display: none;"></div>
 
-      <!-- Account Summary Cards -->
-      <section class="cards-grid">
-        <div class="stat-card balance-card">
-          <span class="card-label">Available Balance</span>
-          <h3 id="display-balance">₹0.00</h3>
-          <span class="card-foot">Protected by 2-Level PIN Auth</span>
-        </div>
-        <div class="stat-card">
-          <span class="card-label">Account Number</span>
-          <h3 id="display-acc-no">401000000000</h3>
-          <span class="card-foot">IFSC: LOKB0001024</span>
-        </div>
-        <div class="stat-card">
-          <span class="card-label">Total Transactions</span>
-          <h3 id="display-tx-count">0</h3>
-          <span class="card-foot">Real-time Database Audit Trail</span>
+      <!-- VIEW 1: Auth (Open Account & Login) -->
+      <section id="auth-view" class="view-section">
+        <header class="page-header">
+          <h2>Welcome to Lokesh Banking</h2>
+          <p>Open an instant digital savings account or sign in to manage funds.</p>
+        </header>
+
+        <div class="grid-2">
+          <!-- Register Card -->
+          <div class="card">
+            <h3>Open New Account</h3>
+            <form id="register-form" onsubmit="handleRegister(event)">
+              <div class="form-group">
+                <label for="reg-name">Full Name</label>
+                <input type="text" id="reg-name" placeholder="e.g. Nallagatta Lokesh" required />
+              </div>
+              <div class="form-group">
+                <label for="reg-email">Email Address</label>
+                <input type="email" id="reg-email" placeholder="lokesh@example.com" required />
+              </div>
+              <div class="form-group">
+                <label for="reg-password">Password</label>
+                <input type="password" id="reg-password" placeholder="Create password" required />
+              </div>
+              <div class="form-group">
+                <label for="reg-deposit">Initial Deposit (₹)</label>
+                <input type="number" id="reg-deposit" min="0" step="0.01" value="5000" required />
+              </div>
+              <button type="submit" class="btn btn-primary full-width">Create Bank Account</button>
+            </form>
+          </div>
+
+          <!-- Login Card -->
+          <div class="card">
+            <h3>Customer Sign In</h3>
+            <form id="login-form" onsubmit="handleLogin(event)">
+              <div class="form-group">
+                <label for="login-email">Email Address</label>
+                <input type="email" id="login-email" placeholder="Enter registered email" required />
+              </div>
+              <div class="form-group">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" placeholder="Enter password" required />
+              </div>
+              <button type="submit" class="btn btn-dark full-width">Access Dashboard</button>
+            </form>
+          </div>
         </div>
       </section>
 
-      <!-- Alert Banner -->
-      <div id="toast-alert" class="alert hidden"></div>
+      <!-- VIEW 2: Customer Dashboard -->
+      <section id="dashboard-view" class="view-section" style="display: none;">
+        <header class="page-header flex-between">
+          <div>
+            <h2 id="dash-welcome">Account Overview</h2>
+            <p id="dash-account-meta">Account No: — | IFSC: LOKB0001024</p>
+          </div>
+          <button class="btn btn-outline" onclick="logoutUser()">Sign Out</button>
+        </header>
 
-      <!-- PANEL 1: OVERVIEW & STATEMENT -->
-      <section id="panel-overview" class="panel">
-        <div class="panel-header">
-          <h3>Recent Transaction Statement</h3>
-          <button class="btn-secondary" onclick="exportStatement()">Download Statement (.txt)</button>
+        <!-- Summary Cards -->
+        <div class="grid-3">
+          <div class="card stat-card">
+            <span class="stat-label">Available Balance</span>
+            <h3 id="dash-balance" class="stat-value text-green">₹0.00</h3>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label">Account Number</span>
+            <h3 id="dash-acc-num" class="stat-value mono">—</h3>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label">Branch IFSC</span>
+            <h3 class="stat-value mono">LOKB0001024</h3>
+          </div>
         </div>
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Ref ID</th>
-                <th>Date & Time</th>
-                <th>Type</th>
-                <th>Details</th>
-                <th>Amount</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="tx-table-body"></tbody>
-          </table>
+
+        <!-- Banking Operations -->
+        <div class="grid-3" style="margin-top: 20px;">
+          <!-- Deposit -->
+          <div class="card">
+            <h4>Deposit Funds</h4>
+            <form onsubmit="handleTransaction(event, 'deposit')">
+              <div class="form-group">
+                <label>Amount (₹)</label>
+                <input type="number" id="deposit-amount" min="1" step="0.01" placeholder="1000" required />
+              </div>
+              <button type="submit" class="btn btn-primary full-width">Deposit</button>
+            </form>
+          </div>
+
+          <!-- Withdraw -->
+          <div class="card">
+            <h4>Withdraw Funds</h4>
+            <form onsubmit="handleTransaction(event, 'withdraw')">
+              <div class="form-group">
+                <label>Amount (₹)</label>
+                <input type="number" id="withdraw-amount" min="1" step="0.01" placeholder="500" required />
+              </div>
+              <button type="submit" class="btn btn-dark full-width">Withdraw</button>
+            </form>
+          </div>
+
+          <!-- Fund Transfer -->
+          <div class="card">
+            <h4>NEFT / IMPS Transfer</h4>
+            <form onsubmit="handleTransfer(event)">
+              <div class="form-group">
+                <label>Beneficiary Account No.</label>
+                <input type="text" id="transfer-to" placeholder="Target Account Number" required />
+              </div>
+              <div class="form-group">
+                <label>Amount (₹)</label>
+                <input type="number" id="transfer-amount" min="1" step="0.01" placeholder="500" required />
+              </div>
+              <button type="submit" class="btn btn-primary full-width">Send Money</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Account Statement -->
+        <div class="card" style="margin-top: 20px;">
+          <div class="flex-between" style="margin-bottom: 12px;">
+            <div>
+              <h3 style="margin: 0;">Lokesh Banking — Account Statement</h3>
+              <small style="color: #64748b;">Recent Ledger Entries</small>
+            </div>
+            <button class="btn btn-outline" onclick="loadStatement()">Refresh Statement</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Txn ID</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                  <th>Date & Time</th>
+                  <th class="text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="statement-tbody">
+                <tr>
+                  <td colspan="5" class="text-center muted">Sign in to view account statement.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      <!-- PANEL 2: DEPOSIT / WITHDRAW -->
-      <section id="panel-deposit" class="panel hidden">
-        <div class="panel-header">
-          <h3>Cash Deposit & Withdrawal</h3>
-        </div>
-        <form class="action-form" onsubmit="handleSelfTransaction(event)">
-          <div class="input-group">
-            <label>Transaction Operation</label>
-            <select id="self-tx-type" onchange="togglePinField()">
-              <option value="DEPOSIT">Deposit Funds (+)</option>
-              <option value="WITHDRAWAL">Withdraw Funds (-)</option>
-            </select>
+      <!-- VIEW 3: Admin Customer Directory -->
+      <section id="admin-view" class="view-section" style="display: none;">
+        <header class="page-header flex-between">
+          <div>
+            <h2>Lokesh Banking — Admin Directory</h2>
+            <p id="admin-summary">Total Customers: 0 | Total Bank Deposits: ₹0.00</p>
           </div>
-          <div class="input-group">
-            <label>Amount (₹)</label>
-            <input type="number" id="self-tx-amount" min="1" step="0.01" placeholder="5000.00" required />
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input
+              type="text"
+              id="admin-search"
+              placeholder="Search name, email, account..."
+              oninput="filterAdminTable()"
+              class="search-input"
+            />
+            <button class="btn btn-dark" onclick="refreshAdminUsers()">Refresh</button>
+            <button class="btn btn-outline" onclick="lockAdminSession()">Lock Admin</button>
           </div>
-          <div class="input-group hidden" id="withdraw-pin-group">
-            <label>4-Digit Transaction PIN (Required for Withdrawal)</label>
-            <input type="password" id="self-tx-pin" maxlength="4" placeholder="Enter 4-digit PIN" />
-          </div>
-          <button type="submit" class="btn-primary">Execute Transaction</button>
-        </form>
-      </section>
+        </header>
 
-      <!-- PANEL 3: FUND TRANSFER -->
-      <section id="panel-transfer" class="panel hidden">
-        <div class="panel-header">
-          <h3>Instant Inter-Account Transfer</h3>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Customer Name</th>
+                  <th>Email Address</th>
+                  <th>Account Number</th>
+                  <th>IFSC</th>
+                  <th class="text-right">Current Balance</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody">
+                <tr>
+                  <td colspan="6" class="text-center muted">No records loaded yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-        <form class="action-form" onsubmit="handleTransfer(event)">
-          <div class="input-group">
-            <label>Beneficiary Account Number (12 Digits)</label>
-            <input type="text" id="transfer-target" maxlength="12" pattern="\d{12}" placeholder="401088992211" required />
-          </div>
-          <div class="input-group">
-            <label>Transfer Amount (₹)</label>
-            <input type="number" id="transfer-amount" min="1" step="0.01" placeholder="2500.00" required />
-          </div>
-          <div class="input-group">
-            <label>4-Digit Security PIN</label>
-            <input type="password" id="transfer-pin" maxlength="4" pattern="\d{4}" placeholder="Enter 4-digit PIN" required />
-          </div>
-          <button type="submit" class="btn-primary">Authorize & Transfer</button>
-        </form>
       </section>
     </main>
   </div>
