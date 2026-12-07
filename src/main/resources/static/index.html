@@ -52,13 +52,13 @@
       </div>
 
       <nav class="nav-menu">
-        <button class="nav-item active" data-view="auth-view" onclick="switchView('auth-view')">
+        <button type="button" class="nav-item active" data-view="auth-view" onclick="switchView('auth-view')">
           Open Account / Login
         </button>
-        <button class="nav-item" data-view="dashboard-view" onclick="switchView('dashboard-view')">
+        <button type="button" class="nav-item" data-view="dashboard-view" onclick="switchView('dashboard-view')">
           Account Dashboard
         </button>
-        <button class="nav-item" data-view="admin-view" onclick="openAdminDirectory()">
+        <button type="button" class="nav-item" data-view="admin-view" onclick="openAdminDirectory()">
           Admin Directory
         </button>
       </nav>
@@ -85,7 +85,7 @@
           <!-- Register Card -->
           <div class="card">
             <h3>Open New Account</h3>
-            <form id="register-form" onsubmit="handleRegister(event)">
+            <form id="register-form" action="javascript:void(0);">
               <div class="form-group">
                 <label for="reg-name">Full Name</label>
                 <input type="text" id="reg-name" placeholder="e.g. Nallagatta Lokesh" required />
@@ -110,7 +110,7 @@
                 <input type="password" id="reg-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="e.g. 1234" required />
               </div>
               <div class="form-group">
-                <label for="reg-deposit">Initial Deposit (₹)</label>
+                <label for="reg-deposit">Initial Deposit (&#8377;)</label>
                 <input type="number" id="reg-deposit" min="0" step="0.01" value="5000" required />
               </div>
               <button type="submit" id="register-btn" class="btn btn-primary full-width">Create Bank Account</button>
@@ -120,7 +120,7 @@
           <!-- Login Card -->
           <div class="card">
             <h3>Customer Sign In</h3>
-            <form id="login-form" onsubmit="handleLogin(event)">
+            <form id="login-form" action="javascript:void(0);">
               <div class="form-group">
                 <label for="login-email">Email Address</label>
                 <input type="email" id="login-email" placeholder="Enter registered email" required />
@@ -140,20 +140,20 @@
         <header class="page-header flex-between">
           <div>
             <h2 id="dash-welcome">Account Overview</h2>
-            <p id="dash-account-meta">Account No: — | IFSC: LOKB0001024</p>
+            <p id="dash-account-meta">Account No: &mdash; | IFSC: LOKB0001024</p>
           </div>
-          <button class="btn btn-outline" onclick="logoutUser()">Sign Out</button>
+          <button type="button" class="btn btn-outline" onclick="logoutUser()">Sign Out</button>
         </header>
 
         <!-- Summary Cards -->
         <div class="grid-3">
           <div class="card stat-card">
             <span class="stat-label">Available Balance</span>
-            <h3 id="dash-balance" class="stat-value text-green">₹0.00</h3>
+            <h3 id="dash-balance" class="stat-value text-green">&#8377;0.00</h3>
           </div>
           <div class="card stat-card">
             <span class="stat-label">Account Number</span>
-            <h3 id="dash-acc-num" class="stat-value mono">—</h3>
+            <h3 id="dash-acc-num" class="stat-value mono">&mdash;</h3>
           </div>
           <div class="card stat-card">
             <span class="stat-label">Branch IFSC</span>
@@ -166,9 +166,9 @@
           <!-- Deposit -->
           <div class="card">
             <h4>Deposit Funds</h4>
-            <form onsubmit="handleDeposit(event)">
+            <form id="deposit-form" action="javascript:void(0);">
               <div class="form-group">
-                <label for="deposit-amount">Amount (₹)</label>
+                <label for="deposit-amount">Amount (&#8377;)</label>
                 <input type="number" id="deposit-amount" min="1" step="0.01" placeholder="1000" required />
               </div>
               <button type="submit" class="btn btn-primary full-width">Deposit</button>
@@ -178,9 +178,9 @@
           <!-- Withdraw -->
           <div class="card">
             <h4>Withdraw Funds</h4>
-            <form onsubmit="handleWithdraw(event)">
+            <form id="withdraw-form" action="javascript:void(0);">
               <div class="form-group">
-                <label for="withdraw-amount">Amount (₹)</label>
+                <label for="withdraw-amount">Amount (&#8377;)</label>
                 <input type="number" id="withdraw-amount" min="1" step="0.01" placeholder="500" required />
               </div>
               <div class="form-group">
@@ -194,11 +194,26 @@
           <!-- Fund Transfer -->
           <div class="card">
             <h4>NEFT / IMPS Transfer</h4>
-            <form onsubmit="handleTransfer(event)">
+            <form id="transfer-form" action="javascript:void(0);">
               <div class="form-group">
                 <label for="transfer-to">Beneficiary Account No.</label>
                 <input type="text" id="transfer-to" placeholder="Target Account Number" required />
               </div>
               <div class="form-group">
-                <label for="transfer-amount">Amount (₹)</label>
-                <input type="number" id="transfer-amount" min="1" step="0.01" placeholder
+                <label for="transfer-amount">Amount (&#8377;)</label>
+                <input type="number" id="transfer-amount" min="1" step="0.01" placeholder="500" required />
+              </div>
+              <div class="form-group">
+                <label for="transfer-pin">4-Digit Security PIN</label>
+                <input type="password" id="transfer-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="Enter PIN" required />
+              </div>
+              <button type="submit" class="btn btn-primary full-width">Send Money</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Account Statement -->
+        <div class="card" style="margin-top: 20px;">
+          <div class="flex-between" style="margin-bottom: 12px;">
+            <div>
+              <h3 style="margin: 0;">Lokesh Banking &mdash; Account Statement
