@@ -2,53 +2,49 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lokesh Banking — Digital Core Banking Portal by Nallagatta Lokesh</title>
-  <meta name="description" content="Lokesh Banking is a full-stack digital core banking web application built by Nallagatta Lokesh using Java, Spring Boot, and PostgreSQL. Open accounts, transfer funds, and view statements online." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Lokesh Banking — Sovereign Digital Core Banking by Nallagatta Lokesh</title>
+  <meta name="description" content="Lokesh Banking is a full-stack digital core banking portal built by Nallagatta Lokesh using Java, Spring Boot, and PostgreSQL." />
   <meta name="keywords" content="Lokesh Banking, Nallagatta Lokesh, Spring Boot Banking Project, Core Banking Portal, LOKB0001024" />
   <meta name="author" content="Nallagatta Lokesh" />
   <link rel="canonical" href="https://lokesh-banking.onrender.com/" />
-
-  <!-- Google Search Console Verification & Open Graph -->
   <meta name="google-site-verification" content="ZapGg-RgHYHA44jC2-SCvgjTD2qrVluRylUliNBsk08" />
-  <meta property="og:title" content="Lokesh Banking — Digital Core Banking Portal" />
-  <meta property="og:description" content="Full-stack Spring Boot & PostgreSQL banking application developed by Nallagatta Lokesh." />
-  <meta property="og:url" content="https://lokesh-banking.onrender.com/" />
-  <meta property="og:type" content="website" />
 
-  <!-- Structured Data for Google Search -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Lokesh Banking",
-    "url": "https://lokesh-banking.onrender.com/",
-    "author": {
-      "@type": "Person",
-      "name": "Nallagatta Lokesh",
-      "url": "https://github.com/nallagattalokesh"
-    },
-    "applicationCategory": "FinanceApplication",
-    "description": "Digital core banking portal built with Java, Spring Boot, and PostgreSQL."
-  }
-  </script>
-
-  <link rel="stylesheet" href="style.css?v=6" />
+  <!-- Custom SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='50%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070b14'/%3E%3Cpath d='M32 8L52 18V33C52 45.5 43.4 55.2 32 58C20.6 55.2 12 45.5 12 33V18L32 8Z' fill='url(%23g)'/%3E%3Cpath d='M24 22H29V38H41V43H24V22Z' fill='%23070b14'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css?v=12" />
 </head>
 <body>
+  <div class="aurora-bg" aria-hidden="true"></div>
+
   <div class="app-shell">
-    <!-- Sidebar -->
+    <!-- Desktop Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="logo-badge">LB</div>
+        <div class="logo-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
+            <defs>
+              <linearGradient id="lbShieldGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="52%" stop-color="#10b981" />
+                <stop offset="100%" stop-color="#f59e0b" />
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#lbShieldGrad)" fill-opacity="0.16" stroke="url(#lbShieldGrad)" stroke-width="2" />
+            <path d="M24 9L37 15.5V25.5C37 33.4 31.4 39.6 24 41.5C16.6 39.6 11 33.4 11 25.5V15.5L24 9Z" fill="url(#lbShieldGrad)" />
+            <path d="M19 18.5H22.5V29.5H30.5V33H19V18.5Z" fill="#060a12" />
+            <circle cx="31" cy="21" r="2.2" fill="#060a12" />
+          </svg>
+        </div>
         <div>
           <h1>Lokesh Banking</h1>
           <span class="ifsc-tag">IFSC: LOKB0001024</span>
         </div>
       </div>
 
-      <div id="api-status-badge" class="status-badge">
-        Mode: Connecting...
+      <div class="status-cluster">
+        <div id="api-status-badge" class="status-badge">Mode: Connecting...</div>
+        <div id="auto-refresh-badge" class="status-badge sync-pill">Auto-Sync: 30s</div>
       </div>
 
       <nav class="nav-menu">
@@ -58,32 +54,65 @@
         <button type="button" class="nav-item" data-view="dashboard-view" onclick="switchView('dashboard-view')">
           Account Dashboard
         </button>
+        <button type="button" class="nav-item" data-view="loans-view" onclick="switchView('loans-view')">
+          Loans &amp; EMI Planner
+        </button>
+        <button type="button" class="nav-item" data-view="wealth-view" onclick="switchView('wealth-view')">
+          Fixed Deposits (7.25%)
+        </button>
+        <button type="button" class="nav-item" data-view="security-view" onclick="switchView('security-view')">
+          Card &amp; PIN Security
+        </button>
+        <button type="button" class="nav-item" data-view="contact-view" onclick="switchView('contact-view')">
+          Contact &amp; Support
+        </button>
         <button type="button" class="nav-item" data-view="admin-view" onclick="openAdminDirectory()">
           Admin Directory
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <p>Core Banking Engine</p>
-        <small>Branch: Main Digital Hub</small>
+        <button type="button" class="btn btn-outline btn-sm full-width" id="theme-toggle-btn" onclick="toggleTheme()">
+          Switch to Daylight Ivory
+        </button>
+        <small class="muted">Sovereign Core Engine &bull; v12</small>
       </div>
     </aside>
 
     <!-- Main Content -->
     <main class="main-content">
-      <!-- Top Alert Banner -->
       <div id="toast-banner" class="toast" style="display: none;"></div>
 
-      <!-- VIEW 1: Auth (Open Account & Login) -->
+      <!-- Frozen Account Warning Banner -->
+      <div id="frozen-warning-banner" class="toast error" style="display: none;">
+        <strong>ACCOUNT FROZEN:</strong> All transactions, PIN updates, FD &amp; Loan requests are locked. Contact the Bank Administrator to unfreeze your account.
+      </div>
+
+      <!-- Debit Deduction Reminder Banner -->
+      <div id="debit-reminder-card" class="debit-alert" style="display: none;">
+        <div>
+          <strong id="debit-reminder-title">Debit Alert: Money Deducted</strong>
+          <p id="debit-reminder-msg" style="margin-top:4px;font-size:0.88rem;"></p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="dismissDebitReminder()">Dismiss</button>
+      </div>
+
+      <!-- VIEW 1: Auth -->
       <section id="auth-view" class="view-section">
-        <header class="page-header">
-          <h2>Welcome to Lokesh Banking</h2>
-          <p>Open an instant digital savings account or sign in to manage funds.</p>
+        <header class="page-header flex-between">
+          <div>
+            <span class="eyebrow-tag">NEXT-GEN DIGITAL BANKING</span>
+            <h2>Welcome to Lokesh Banking</h2>
+            <p>Open a sovereign digital account with &#8377;10,000 welcome credit, OTP-verified high-value debits, instant Loans, and 7.25% Fixed Deposits.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchView('contact-view')">24/7 Support</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleTheme()">Switch Theme</button>
+          </div>
         </header>
 
         <div class="grid-2">
-          <!-- Register Card -->
-          <div class="card">
+          <div class="card glass-card">
             <h3>Open New Account</h3>
             <form id="register-form" action="javascript:void(0);">
               <div class="form-group">
@@ -103,22 +132,17 @@
               </div>
               <div class="form-group">
                 <label for="reg-password">Password</label>
-                <input type="password" id="reg-password" placeholder="Create password" required />
+                <input type="password" id="reg-password" placeholder="Create strong password" required />
               </div>
               <div class="form-group">
                 <label for="reg-pin">4-Digit Security PIN</label>
                 <input type="password" id="reg-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="e.g. 1234" required />
               </div>
-              <div class="form-group">
-                <label for="reg-deposit">Initial Deposit (&#8377;)</label>
-                <input type="number" id="reg-deposit" min="0" step="0.01" value="5000" required />
-              </div>
               <button type="submit" id="register-btn" class="btn btn-primary full-width">Create Bank Account</button>
             </form>
           </div>
 
-          <!-- Login Card -->
-          <div class="card">
+          <div class="card glass-card">
             <h3>Customer Sign In</h3>
             <form id="login-form" action="javascript:void(0);">
               <div class="form-group">
@@ -129,8 +153,14 @@
                 <label for="login-password">Password</label>
                 <input type="password" id="login-password" placeholder="Enter password" required />
               </div>
-              <button type="submit" id="login-btn" class="btn btn-dark full-width">Access Dashboard</button>
+              <button type="submit" id="login-btn" class="btn btn-gold full-width">Access Digital Vault</button>
             </form>
+
+            <div class="feature-strip">
+              <div><strong>256-Bit</strong><span>BCrypt Vault</span></div>
+              <div><strong>7.25%</strong><span>Fixed Deposits</span></div>
+              <div><strong>OTP</strong><span>&gt;&#8377;25K Shield</span></div>
+            </div>
           </div>
         </div>
       </section>
@@ -142,93 +172,231 @@
             <h2 id="dash-welcome">Account Overview</h2>
             <p id="dash-account-meta">Account No: &mdash; | IFSC: LOKB0001024</p>
           </div>
-          <button type="button" class="btn btn-outline" onclick="logoutUser()">Sign Out</button>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="syncCustomerSession()">Sync Now</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyAccountNumber()">Copy A/C No</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportStatementCSV()">Download CSV</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="logoutUser()">Sign Out</button>
+          </div>
         </header>
 
-        <!-- Summary Cards -->
         <div class="grid-3">
-          <div class="card stat-card">
-            <span class="stat-label">Available Balance</span>
-            <h3 id="dash-balance" class="stat-value text-green">&#8377;0.00</h3>
+          <!-- Virtual Platinum Debit Card -->
+          <div class="virtual-card" id="virtual-card-box">
+            <div class="vc-top">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="vc-chip"></div>
+                <span style="font-size:0.74rem;letter-spacing:1.2px;font-weight:700;color:#fcd34d;">SOVEREIGN PLATINUM</span>
+              </div>
+              <span id="vc-status-badge" class="badge badge-credit">ACTIVE</span>
+            </div>
+
+            <div class="vc-number" id="vc-acc-display">4532 &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 0000</div>
+
+            <div class="flex-between" style="font-size:0.78rem;opacity:0.92;margin-bottom:10px;z-index:1;">
+              <span>VALID THRU: <strong id="vc-expiry-display">&bull;&bull;/&bull;&bull;</strong></span>
+              <span>CVV: <strong id="vc-cvv-display">&bull;&bull;&bull;</strong></span>
+            </div>
+
+            <div class="vc-bottom">
+              <div>
+                <small style="opacity: 0.75; font-size: 0.68rem;">CARD HOLDER</small>
+                <div id="vc-holder-name" style="font-weight: 700; font-size: 0.96rem; letter-spacing: 0.8px;">CUSTOMER</div>
+              </div>
+              <button type="button" id="vc-toggle-btn" class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.35);" onclick="toggleMaskCard()">
+                Show Details
+              </button>
+            </div>
           </div>
-          <div class="card stat-card">
-            <span class="stat-label">Account Number</span>
-            <h3 id="dash-acc-num" class="stat-value mono">&mdash;</h3>
+
+          <!-- Balance Card -->
+          <div class="card glass-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <span class="stat-label">Available Savings Balance</span>
+              <h3 id="dash-balance" class="stat-value text-green">&#8377;0.00</h3>
+              <p class="muted" style="font-size:0.83rem;margin-top:6px;">
+                Type: <strong id="dash-acc-type">SAVINGS</strong> &bull; Card: <strong id="dash-card-access">ENABLED</strong>
+              </p>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="switchView('loans-view')">Apply Loan</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="switchView('wealth-view')">Open 7.25% FD</button>
+            </div>
           </div>
-          <div class="card stat-card">
-            <span class="stat-label">Branch IFSC</span>
-            <h3 class="stat-value mono">LOKB0001024</h3>
+
+          <!-- Cashflow Analytics -->
+          <div class="card glass-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <span class="stat-label">Cashflow Analytics</span>
+              <div class="progress-track">
+                <div id="bar-credit" class="progress-credit" style="width: 100%;"></div>
+                <div id="bar-debit" class="progress-debit" style="width: 0%;"></div>
+              </div>
+              <div class="flex-between" style="font-size:0.84rem;margin-top:8px;">
+                <span class="text-green">Inflow: <strong id="analytics-inflow">&#8377;0.00</strong></span>
+                <span class="text-red">Outflow: <strong id="analytics-outflow">&#8377;0.00</strong></span>
+              </div>
+            </div>
+            <small class="muted" id="analytics-count">0 total ledger transactions</small>
           </div>
         </div>
 
         <!-- Banking Operations -->
         <div class="grid-3" style="margin-top: 20px;">
           <!-- Deposit -->
-          <div class="card">
+          <div class="card glass-card">
             <h4>Deposit Funds</h4>
+            <div class="chip-row">
+              <button type="button" class="chip-btn" onclick="setQuickAmount('deposit-amount', 1000)">+&#8377;1K</button>
+              <button type="button" class="chip-btn" onclick="setQuickAmount('deposit-amount', 5000)">+&#8377;5K</button>
+              <button type="button" class="chip-btn" onclick="setQuickAmount('deposit-amount', 10000)">+&#8377;10K</button>
+              <button type="button" class="chip-btn" onclick="setQuickAmount('deposit-amount', 50000)">+&#8377;50K</button>
+            </div>
             <form id="deposit-form" action="javascript:void(0);">
               <div class="form-group">
                 <label for="deposit-amount">Amount (&#8377;)</label>
-                <input type="number" id="deposit-amount" min="1" step="0.01" placeholder="1000" required />
+                <input type="number" id="deposit-amount" min="1" step="0.01" placeholder="e.g. 5000" required />
               </div>
-              <button type="submit" class="btn btn-primary full-width">Deposit</button>
+              <div class="form-group">
+                <label for="deposit-source">Deposit Mode / Channel</label>
+                <select id="deposit-source">
+                  <option value="UPI / Instant QR Deposit">UPI / Instant QR</option>
+                  <option value="IMPS / NEFT Bank Credit">IMPS / NEFT Credit</option>
+                  <option value="Branch Cash Counter">Branch Cash Counter</option>
+                  <option value="Cheque / Salary Credit">Cheque / Salary Credit</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="deposit-remarks">Reference Note (Optional)</label>
+                <input type="text" id="deposit-remarks" placeholder="e.g. Monthly savings" />
+              </div>
+              <button type="submit" class="btn btn-primary full-width op-btn">Instant Deposit</button>
             </form>
           </div>
 
-          <!-- Withdraw -->
-          <div class="card">
-            <h4>Withdraw Funds</h4>
+          <!-- Withdraw with Hover Glow & OTP > 25,000 -->
+          <div class="card glass-card">
+            <h4>Withdraw Funds <small class="muted" style="font-weight:400;">(OTP &gt; &#8377;25,000)</small></h4>
+            <div class="chip-row">
+              <button type="button" class="chip-btn" onclick="setQuickAmount('withdraw-amount', 1000)">&#8377;1K</button>
+              <button type="button" class="chip-btn" onclick="setQuickAmount('withdraw-amount', 5000)">&#8377;5K</button>
+              <button type="button" class="chip-btn" onclick="setQuickAmount('withdraw-amount', 20000)">&#8377;20K</button>
+              <button type="button" class="chip-btn" onclick="setQuickAmount('withdraw-amount', 30000)">&#8377;30K</button>
+            </div>
             <form id="withdraw-form" action="javascript:void(0);">
               <div class="form-group">
                 <label for="withdraw-amount">Amount (&#8377;)</label>
-                <input type="number" id="withdraw-amount" min="1" step="0.01" placeholder="500" required />
+                <input type="number" id="withdraw-amount" min="1" step="0.01" placeholder="e.g. 5000" oninput="toggleHighValueOtp('withdraw')" required />
+              </div>
+              <div class="form-group">
+                <label for="withdraw-purpose">Withdrawal Purpose</label>
+                <select id="withdraw-purpose">
+                  <option value="ATM / Cardless Cash Withdrawal">ATM / Cardless Cash</option>
+                  <option value="Branch Teller Cash Withdrawal">Branch Teller Cash</option>
+                  <option value="Emergency Expense Withdrawal">Emergency Expense</option>
+                </select>
               </div>
               <div class="form-group">
                 <label for="withdraw-pin">4-Digit Security PIN</label>
                 <input type="password" id="withdraw-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="Enter PIN" required />
               </div>
-              <button type="submit" class="btn btn-dark full-width">Withdraw</button>
+
+              <!-- High-Value OTP Box (> ₹25,000) -->
+              <div id="withdraw-otp-box" class="otp-box" style="display:none;">
+                <small style="color:#fbbf24;display:block;margin-bottom:8px;font-weight:600;">
+                  High-Value Withdrawal (&gt; &#8377;25,000): Mobile OTP required.
+                </small>
+                <div class="form-group">
+                  <label for="withdraw-mobile">Registered Mobile Number (10 digits)</label>
+                  <div class="input-with-btn">
+                    <input type="text" id="withdraw-mobile" maxlength="10" inputmode="numeric" placeholder="9876543210" />
+                    <button type="button" id="withdraw-send-otp-btn" class="btn btn-gold btn-sm" onclick="requestOtp('withdraw')">Send OTP</button>
+                  </div>
+                </div>
+                <div id="withdraw-otp-display" class="otp-code-banner" style="display:none;"></div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="withdraw-otp">Enter 6-Digit Received OTP</label>
+                  <input type="text" id="withdraw-otp" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" />
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-withdraw full-width op-btn">Withdraw Cash</button>
             </form>
           </div>
 
-          <!-- Fund Transfer -->
-          <div class="card">
-            <h4>NEFT / IMPS Transfer</h4>
+          <!-- NEFT / IMPS Transfer with OTP > 50,000 -->
+          <div class="card glass-card">
+            <h4>NEFT / IMPS Transfer <small class="muted" style="font-weight:400;">(OTP &gt; &#8377;50,000)</small></h4>
             <form id="transfer-form" action="javascript:void(0);">
               <div class="form-group">
                 <label for="transfer-to">Beneficiary Account No.</label>
-                <input type="text" id="transfer-to" placeholder="Target Account Number" required />
+                <div class="input-with-btn">
+                  <input type="text" id="transfer-to" placeholder="4010XXXXXXXX" required />
+                  <button type="button" class="btn btn-outline btn-sm" onclick="verifyBeneficiary()">Verify</button>
+                </div>
               </div>
+              <div id="beneficiary-preview" class="beneficiary-pill" style="display:none;"></div>
               <div class="form-group">
                 <label for="transfer-amount">Amount (&#8377;)</label>
-                <input type="number" id="transfer-amount" min="1" step="0.01" placeholder="500" required />
+                <input type="number" id="transfer-amount" min="1" step="0.01" placeholder="e.g. 10000" oninput="toggleHighValueOtp('transfer')" required />
+              </div>
+              <div class="form-group">
+                <label for="transfer-remarks">Transfer Remark</label>
+                <input type="text" id="transfer-remarks" placeholder="e.g. Family transfer" />
               </div>
               <div class="form-group">
                 <label for="transfer-pin">4-Digit Security PIN</label>
                 <input type="password" id="transfer-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="Enter PIN" required />
               </div>
-              <button type="submit" class="btn btn-primary full-width">Send Money</button>
+
+              <!-- High-Value OTP Box (> ₹50,000) -->
+              <div id="transfer-otp-box" class="otp-box" style="display:none;">
+                <small style="color:#fbbf24;display:block;margin-bottom:8px;font-weight:600;">
+                  High-Value Debit (&gt; &#8377;50,000): Mobile OTP required.
+                </small>
+                <div class="form-group">
+                  <label for="transfer-mobile">Registered Mobile Number (10 digits)</label>
+                  <div class="input-with-btn">
+                    <input type="text" id="transfer-mobile" maxlength="10" inputmode="numeric" placeholder="9876543210" />
+                    <button type="button" id="transfer-send-otp-btn" class="btn btn-gold btn-sm" onclick="requestOtp('transfer')">Send OTP</button>
+                  </div>
+                </div>
+                <div id="transfer-otp-display" class="otp-code-banner" style="display:none;"></div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="transfer-otp">Enter 6-Digit Received OTP</label>
+                  <input type="text" id="transfer-otp" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" />
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary full-width op-btn">Send Money</button>
             </form>
           </div>
         </div>
 
         <!-- Account Statement -->
-        <div class="card" style="margin-top: 20px;">
-          <div class="flex-between" style="margin-bottom: 12px;">
+        <div class="card glass-card" style="margin-top: 20px;">
+          <div class="flex-between" style="margin-bottom: 14px;">
             <div>
-              <h3 style="margin: 0;">Lokesh Banking &mdash; Account Statement</h3>
-              <small style="color: #64748b;">Recent Ledger Entries</small>
+              <h3 style="margin: 0;">Account Statement &amp; Live Ledger</h3>
+              <small class="muted">Auto-synced every 30 seconds with PostgreSQL Cloud DB</small>
             </div>
-            <button type="button" class="btn btn-outline" onclick="loadStatement()">Refresh Statement</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="tx-filter-type" onchange="renderStatementTable()" style="width:auto;padding:7px 10px;font-size:0.85rem;">
+                <option value="ALL">All Types</option>
+                <option value="CREDIT">Credits Only</option>
+                <option value="DEBIT">Debits Only</option>
+              </select>
+              <button type="button" class="btn btn-outline btn-sm" onclick="refreshTransactionHistory()">Sync History</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Txn ID</th>
+                  <th>Reference ID</th>
                   <th>Type</th>
                   <th>Description</th>
-                  <th>Date &amp; Time</th>
+                  <th>Status</th>
                   <th class="text-right">Amount</th>
                 </tr>
               </thead>
@@ -242,11 +410,371 @@
         </div>
       </section>
 
-      <!-- VIEW 3: Admin Customer Directory -->
+      <!-- VIEW 3: Loans Section -->
+      <section id="loans-view" class="view-section" style="display: none;">
+        <header class="page-header flex-between">
+          <div>
+            <h2>Lokesh Banking &mdash; Loans &amp; Credit Center</h2>
+            <p>Apply for Home, Personal, Education, Vehicle, Business, or Gold Loans with instant EMI calculation.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchView('dashboard-view')">Back to Dashboard</button>
+        </header>
+
+        <div class="grid-2">
+          <div class="card glass-card">
+            <h3>Apply for a New Loan</h3>
+            <form id="loan-form" action="javascript:void(0);">
+              <div class="form-group">
+                <label for="loan-type">Select Loan Category</label>
+                <select id="loan-type" onchange="onLoanTypeChange()">
+                  <option value="HOME_LOAN">Home Loan (8.50% p.a.)</option>
+                  <option value="PERSONAL_LOAN" selected>Personal Loan (11.25% p.a.)</option>
+                  <option value="EDUCATION_LOAN">Education Loan (7.90% p.a.)</option>
+                  <option value="VEHICLE_LOAN">Vehicle / Auto Loan (9.15% p.a.)</option>
+                  <option value="BUSINESS_LOAN">Business / MSME Loan (10.50% p.a.)</option>
+                  <option value="GOLD_LOAN">Gold Loan (8.25% p.a.)</option>
+                </select>
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="loan-mobile">Mobile Number (10 Digits)</label>
+                  <input type="text" id="loan-mobile" maxlength="10" inputmode="numeric" placeholder="9876543210" required />
+                </div>
+                <div class="form-group">
+                  <label for="loan-pan">PAN Card Number</label>
+                  <input type="text" id="loan-pan" maxlength="10" placeholder="ABCDE1234F" style="text-transform:uppercase;" required />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="loan-employment">Employment Type</label>
+                  <select id="loan-employment">
+                    <option value="SALARIED">Salaried Employee</option>
+                    <option value="SELF_EMPLOYED">Self-Employed / Professional</option>
+                    <option value="BUSINESS_OWNER">Business Owner</option>
+                    <option value="STUDENT_COAPPLICANT">Student (With Co-Applicant)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="loan-income">Monthly Net Income (&#8377;)</label>
+                  <input type="number" id="loan-income" min="10000" step="1000" placeholder="e.g. 45000" required />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="loan-principal">Loan Amount (Min &#8377;10,000)</label>
+                  <input type="number" id="loan-principal" min="10000" step="5000" value="100000" oninput="previewLoanApplicationEmi()" required />
+                </div>
+                <div class="form-group">
+                  <label for="loan-tenure">Tenure (Months)</label>
+                  <input type="number" id="loan-tenure" min="6" max="360" step="6" value="24" oninput="previewLoanApplicationEmi()" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="loan-purpose">Loan Purpose / Collateral Details</label>
+                <input type="text" id="loan-purpose" placeholder="e.g. Home renovation / Vehicle model / Tuition fee" required />
+              </div>
+
+              <div id="loan-app-emi-preview" class="beneficiary-pill">
+                Estimated Monthly EMI: &#8377;4,672.35 @ 11.25% p.a.
+              </div>
+
+              <div class="form-group">
+                <label for="loan-pin">Confirm with 4-Digit Security PIN</label>
+                <input type="password" id="loan-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="Enter PIN" required />
+              </div>
+
+              <button type="submit" class="btn btn-primary full-width op-btn">Submit Loan Application</button>
+            </form>
+          </div>
+
+          <div class="card glass-card">
+            <h3>Dynamic Smart Loan EMI Calculator</h3>
+            <div class="form-group">
+              <div class="flex-between">
+                <label for="emi-amount">Loan Principal (&#8377;)</label>
+                <span class="mono" id="emi-amount-tag">&#8377;5,00,000</span>
+              </div>
+              <input type="range" id="emi-amount-slider" min="10000" max="5000000" step="10000" value="500000" oninput="syncEmiInputs('slider')" />
+              <input type="number" id="emi-amount" value="500000" min="1000" step="1000" oninput="syncEmiInputs('number')" style="margin-top:6px;" />
+            </div>
+
+            <div class="form-group">
+              <div class="flex-between">
+                <label for="emi-rate">Interest Rate (% p.a.)</label>
+                <span class="mono" id="emi-rate-tag">8.5%</span>
+              </div>
+              <input type="range" id="emi-rate-slider" min="1" max="24" step="0.1" value="8.5" oninput="syncEmiInputs('slider')" />
+              <input type="number" id="emi-rate" value="8.5" min="0.5" max="36" step="0.1" oninput="syncEmiInputs('number')" style="margin-top:6px;" />
+            </div>
+
+            <div class="form-group">
+              <div class="flex-between">
+                <label for="emi-months">Loan Tenure (Months)</label>
+                <span class="mono" id="emi-months-tag">60 Months</span>
+              </div>
+              <input type="range" id="emi-months-slider" min="6" max="360" step="6" value="60" oninput="syncEmiInputs('slider')" />
+              <input type="number" id="emi-months" value="60" min="1" max="480" step="1" oninput="syncEmiInputs('number')" style="margin-top:6px;" />
+            </div>
+
+            <button type="button" class="btn btn-gold full-width" style="margin-bottom:12px;" onclick="calculateEMI()">Calculate EMI</button>
+
+            <div class="card" style="background:var(--surface-2);padding:14px;">
+              <div class="flex-between">
+                <span class="muted">Monthly EMI:</span>
+                <strong id="emi-monthly-val" class="text-green" style="font-size:1.25rem;">&#8377;10,258.27</strong>
+              </div>
+              <div class="flex-between" style="margin-top:6px;font-size:0.85rem;">
+                <span class="muted">Total Interest Payable:</span>
+                <span id="emi-interest-val">&#8377;1,15,496.00</span>
+              </div>
+              <div class="flex-between" style="margin-top:6px;font-size:0.85rem;">
+                <span class="muted">Total Repayment:</span>
+                <strong id="emi-total-val">&#8377;6,15,496.00</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card glass-card" style="margin-top: 20px;">
+          <h3>My Loan Applications</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Loan No.</th>
+                  <th>Category</th>
+                  <th>Principal</th>
+                  <th>Rate</th>
+                  <th>Tenure</th>
+                  <th>Monthly EMI</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="loans-tbody">
+                <tr>
+                  <td colspan="7" class="text-center muted">No loan applications submitted yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: Fixed Deposits -->
+      <section id="wealth-view" class="view-section" style="display: none;">
+        <header class="page-header flex-between">
+          <div>
+            <h2>Fixed Deposits (7.25% p.a.)</h2>
+            <p>Request a high-yield Fixed Deposit (approved or refunded by Bank Administrator).</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchView('dashboard-view')">Back to Dashboard</button>
+        </header>
+
+        <div class="grid-2">
+          <div class="card glass-card">
+            <h3>Request Fixed Deposit (7.25% p.a.)</h3>
+            <form id="fd-form" action="javascript:void(0);">
+              <div class="form-group">
+                <label for="fd-principal">Deposit Principal (Min &#8377;1,000)</label>
+                <input type="number" id="fd-principal" min="1000" step="100" value="5000" oninput="previewFdMaturity()" required />
+              </div>
+              <div class="form-group">
+                <label for="fd-tenure">Tenure (Months)</label>
+                <select id="fd-tenure" onchange="previewFdMaturity()">
+                  <option value="6">6 Months (7.25% p.a.)</option>
+                  <option value="12" selected>12 Months (7.25% p.a.)</option>
+                  <option value="24">24 Months (7.25% p.a.)</option>
+                  <option value="36">36 Months (7.25% p.a.)</option>
+                  <option value="60">60 Months (7.25% p.a.)</option>
+                </select>
+              </div>
+              <div id="fd-maturity-preview" class="beneficiary-pill">
+                Estimated Maturity Value: &#8377;5,362.50
+              </div>
+              <div class="form-group">
+                <label for="fd-pin">4-Digit Security PIN</label>
+                <input type="password" id="fd-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="Enter PIN" required />
+              </div>
+              <button type="submit" class="btn btn-primary full-width op-btn">Submit FD Request</button>
+            </form>
+          </div>
+
+          <div class="card glass-card">
+            <h3>My Fixed Deposits</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>FD Number</th>
+                    <th>Principal</th>
+                    <th>Tenure</th>
+                    <th>Status</th>
+                    <th>Maturity Date</th>
+                    <th class="text-right">Maturity Value</th>
+                  </tr>
+                </thead>
+                <tbody id="fd-tbody">
+                  <tr>
+                    <td colspan="6" class="text-center muted">No Fixed Deposits booked yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: Card & PIN Security -->
+      <section id="security-view" class="view-section" style="display: none;">
+        <header class="page-header flex-between">
+          <div>
+            <h2>Card &amp; PIN Security Controls</h2>
+            <p>Reset your 4-digit PIN (Account Number required) or freeze your account.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchView('dashboard-view')">Back to Dashboard</button>
+        </header>
+
+        <div class="grid-2">
+          <div class="card glass-card">
+            <h3>Reset 4-Digit Transaction PIN</h3>
+            <form id="change-pin-form" action="javascript:void(0);">
+              <div class="form-group">
+                <label for="pin-account-number">Confirm Account Number</label>
+                <input type="text" id="pin-account-number" placeholder="Enter your 12-digit Account Number" required />
+              </div>
+              <div class="form-group">
+                <label for="pin-current-password">Verify Account Password</label>
+                <input type="password" id="pin-current-password" placeholder="Enter your login password" required />
+              </div>
+              <div class="form-group">
+                <label for="pin-new-val">New 4-Digit Security PIN</label>
+                <input type="password" id="pin-new-val" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="e.g. 5678" required />
+              </div>
+              <button type="submit" class="btn btn-primary full-width op-btn">Update Security PIN</button>
+            </form>
+          </div>
+
+          <div class="card glass-card">
+            <h3>Emergency Account Freeze</h3>
+            <p class="muted" style="font-size:0.9rem;margin-bottom:14px;">
+              Current Account Status: <strong id="sec-status-text" class="text-green">ACTIVE</strong>.<br/>
+              <strong>Important:</strong> Once you freeze your account, all transactions and PIN resets are completely locked. <strong>Only a Bank Administrator can unfreeze your account.</strong>
+            </p>
+            <form id="freeze-form" action="javascript:void(0);">
+              <div class="form-group">
+                <label for="freeze-pin">Confirm with 4-Digit Security PIN</label>
+                <input type="password" id="freeze-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="Enter PIN to Freeze" required />
+              </div>
+              <button type="submit" id="freeze-btn" class="btn btn-danger full-width op-btn">Freeze My Account</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: Contact & 24/7 Support Center -->
+      <section id="contact-view" class="view-section" style="display: none;">
+        <header class="page-header flex-between">
+          <div>
+            <span class="eyebrow-tag">24/7 CONCIERGE &amp; HELP DESK</span>
+            <h2>Contact Lokesh Banking</h2>
+            <p>Reach our Sovereign Digital Support team for account unfreezing, loan queries, or card assistance.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchView(currentUser ? 'dashboard-view' : 'auth-view')">Back</button>
+        </header>
+
+        <div class="grid-3" style="margin-bottom: 20px;">
+          <div class="card glass-card">
+            <span class="stat-label">24/7 Toll-Free Helpline</span>
+            <h3 style="margin-top:8px;color:#38bdf8;">1800-102-4010</h3>
+            <p class="muted" style="font-size:0.86rem;">Direct Priority Desk: +91 40-4890-1024<br/>Available 24&times;7 for Card &amp; Account Freeze Support</p>
+          </div>
+
+          <div class="card glass-card">
+            <span class="stat-label">Official Support Email</span>
+            <h3 style="margin-top:8px;color:#10b981;">support@lokeshbanking.in</h3>
+            <p class="muted" style="font-size:0.86rem;">Grievance Desk: grievance@lokeshbanking.in<br/>Average Response Time: Under 15 Minutes</p>
+          </div>
+
+          <div class="card glass-card">
+            <span class="stat-label">Headquarters &amp; IFSC</span>
+            <h3 style="margin-top:8px;color:#fbbf24;">IFSC: LOKB0001024</h3>
+            <p class="muted" style="font-size:0.86rem;">Plot 42, Financial District, Nanakramguda,<br/>Hyderabad, Telangana 500032, India</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card glass-card">
+            <h3>Raise a Customer Support Ticket</h3>
+            <form id="contact-form" action="javascript:void(0);">
+              <div class="form-group">
+                <label for="contact-name">Your Full Name</label>
+                <input type="text" id="contact-name" placeholder="Enter your name" required />
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="contact-email">Email Address</label>
+                  <input type="email" id="contact-email" placeholder="you@example.com" required />
+                </div>
+                <div class="form-group">
+                  <label for="contact-mobile">Mobile Number</label>
+                  <input type="text" id="contact-mobile" maxlength="10" inputmode="numeric" placeholder="9876543210" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="contact-topic">Issue Category</label>
+                <select id="contact-topic">
+                  <option value="Account Unfreeze Request">Account Unfreeze Request</option>
+                  <option value="OTP / High-Value Transaction Help">OTP / High-Value Transaction Help</option>
+                  <option value="Loan / Fixed Deposit Inquiry">Loan / Fixed Deposit Inquiry</option>
+                  <option value="Virtual Platinum Card Support">Virtual Platinum Card Support</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="contact-message">Message / Account Reference</label>
+                <textarea id="contact-message" rows="3" placeholder="Describe your query or mention your Account Number..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary full-width">Submit Support Request</button>
+            </form>
+          </div>
+
+          <div class="card glass-card">
+            <h3>Branch Hours &amp; Quick Directory</h3>
+            <div class="contact-list">
+              <div class="contact-row">
+                <span>Digital Banking &amp; NEFT/IMPS</span>
+                <strong class="text-green">24 &times; 7 &times; 365 Online</strong>
+              </div>
+              <div class="contact-row">
+                <span>Main Branch Teller Hours</span>
+                <strong>Mon &ndash; Sat: 09:30 AM &ndash; 04:30 PM</strong>
+              </div>
+              <div class="contact-row">
+                <span>Relationship Manager</span>
+                <strong>Nallagatta Lokesh (Lead Architect)</strong>
+              </div>
+              <div class="contact-row">
+                <span>SWIFT / BIC Code</span>
+                <strong class="mono">LOKBINBBHYD</strong>
+              </div>
+              <div class="contact-row">
+                <span>Emergency Card Block SMS</span>
+                <strong class="mono">BLOCK &lt;A/C&gt; to 5676710</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: Admin Control Center -->
       <section id="admin-view" class="view-section" style="display: none;">
         <header class="page-header flex-between">
           <div>
-            <h2>Lokesh Banking &mdash; Admin Directory</h2>
+            <h2>Lokesh Banking &mdash; Admin Control Center</h2>
             <p id="admin-summary">Total Customers: 0 | Total Bank Deposits: &#8377;0.00</p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -255,38 +783,201 @@
               id="admin-search"
               placeholder="Search name, email, account..."
               oninput="filterAdminTable()"
-              class="search-input"
+              style="width:220px;"
             />
-            <button type="button" class="btn btn-dark" onclick="refreshAdminUsers()">Refresh</button>
-            <button type="button" class="btn btn-outline" onclick="lockAdminSession()">Lock Admin</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="refreshAdminUsers()">Refresh</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="lockAdminSession()">Lock Admin</button>
           </div>
         </header>
 
-        <div class="card">
+        <!-- Customer 360° Inspector -->
+        <div id="admin-inspector-card" class="card glass-card" style="display:none;margin-bottom:20px;border-color:var(--accent);">
+          <div class="flex-between" style="margin-bottom:14px;">
+            <div>
+              <h3 style="margin:0;" id="insp-title">Customer 360&deg; Profile</h3>
+              <small class="muted" id="insp-subtitle">Account Details, Loans, Fixed Deposits &amp; Complete Ledger</small>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" id="insp-quick-actions"></div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:16px;" id="insp-summary-cards"></div>
+
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div>
+              <h4>Customer Loans</h4>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Loan No.</th>
+                      <th>Type</th>
+                      <th>Mobile / PAN</th>
+                      <th>Amount</th>
+                      <th>EMI</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="insp-loans-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h4>Customer Fixed Deposits</h4>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>FD No.</th>
+                      <th>Principal</th>
+                      <th>Maturity</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="insp-fds-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <h4>Complete Transaction History</h4>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>User ID</th>
-                  <th>Customer Name</th>
-                  <th>Email Address</th>
-                  <th>Account Number</th>
-                  <th>IFSC</th>
-                  <th class="text-right">Current Balance</th>
+                  <th>Ref ID</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                  <th>Status</th>
+                  <th class="text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody id="admin-users-tbody">
+              <tbody id="insp-txs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pending Fixed Deposit Approvals -->
+        <div class="card glass-card" style="margin-bottom: 20px;">
+          <h3>Pending Fixed Deposit Requests (Approve / Reject)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
                 <tr>
-                  <td colspan="6" class="text-center muted">No records loaded yet.</td>
+                  <th>FD Number</th>
+                  <th>Account No.</th>
+                  <th>Principal</th>
+                  <th>Tenure</th>
+                  <th>Maturity Value</th>
+                  <th>Status</th>
+                  <th class="text-right">Decision</th>
+                </tr>
+              </thead>
+              <tbody id="admin-fd-tbody">
+                <tr>
+                  <td colspan="7" class="text-center muted">No pending Fixed Deposit requests.</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
+
+        <!-- Pending Loan Approvals -->
+        <div class="card glass-card" style="margin-bottom: 20px;">
+          <h3>Pending Loan Applications (Approve / Reject)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Loan No.</th>
+                  <th>Applicant &amp; Mobile</th>
+                  <th>Loan Type</th>
+                  <th>Principal</th>
+                  <th>Monthly EMI</th>
+                  <th>Income / PAN</th>
+                  <th class="text-right">Decision</th>
+                </tr>
+              </thead>
+              <tbody id="admin-loans-tbody">
+                <tr>
+                  <td colspan="7" class="text-center muted">No pending loan applications.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Customer Management Table -->
+        <div class="card glass-card">
+          <h3>Customer Directory &amp; Account Controls <small class="muted" style="font-weight:400;">(Click any customer to inspect 360&deg; details)</small></h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Customer Name</th>
+                  <th>Email</th>
+                  <th>Account No.</th>
+                  <th>Status</th>
+                  <th>Virtual Card</th>
+                  <th class="text-right">Balance</th>
+                  <th class="text-right">Admin Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody">
+                <tr>
+                  <td colspan="8" class="text-center muted">No records loaded yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Edit Customer Modal -->
+        <div id="admin-edit-modal" class="card glass-card" style="display:none;margin-top:20px;border-color:var(--primary);">
+          <div class="flex-between" style="margin-bottom:12px;">
+            <h3 style="margin:0;">Edit Customer Details</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeEditCustomerModal()">Close</button>
+          </div>
+          <form id="admin-edit-form" action="javascript:void(0);">
+            <input type="hidden" id="edit-user-id" />
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="edit-full-name">Full Name</label>
+                <input type="text" id="edit-full-name" required />
+              </div>
+              <div class="form-group">
+                <label for="edit-email">Email Address</label>
+                <input type="email" id="edit-email" required />
+              </div>
+              <div class="form-group">
+                <label for="edit-account-type">Account Type</label>
+                <select id="edit-account-type">
+                  <option value="SAVINGS">SAVINGS</option>
+                  <option value="CURRENT">CURRENT</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Customer Changes</button>
+          </form>
+        </div>
       </section>
     </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav">
+      <button type="button" data-view="auth-view" class="active" onclick="switchView('auth-view')">Account</button>
+      <button type="button" data-view="dashboard-view" onclick="switchView('dashboard-view')">Home</button>
+      <button type="button" data-view="loans-view" onclick="switchView('loans-view')">Loans</button>
+      <button type="button" data-view="wealth-view" onclick="switchView('wealth-view')">FDs</button>
+      <button type="button" data-view="security-view" onclick="switchView('security-view')">Security</button>
+      <button type="button" data-view="contact-view" onclick="switchView('contact-view')">Contact</button>
+      <button type="button" data-view="admin-view" onclick="openAdminDirectory()">Admin</button>
+    </nav>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
