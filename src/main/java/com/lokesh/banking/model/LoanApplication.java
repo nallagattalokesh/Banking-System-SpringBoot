@@ -12,49 +12,49 @@ public class LoanApplication {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(name = "loan_number", nullable = false, unique = true, length = 16)
+	@Column(name = "loan_number", unique = true, length = 16)
 	private String loanNumber;
 
-	@Column(name = "account_number", nullable = false, length = 12)
+	@Column(name = "account_number", length = 12)
 	private String accountNumber;
 
-	@Column(name = "applicant_name", nullable = false)
+	@Column(name = "applicant_name", columnDefinition = "varchar(255) default 'Customer'")
 	private String applicantName;
 
-	@Column(name = "mobile_number", nullable = false, length = 15)
+	@Column(name = "mobile_number", length = 15, columnDefinition = "varchar(15) default '0000000000'")
 	private String mobileNumber;
 
-	@Column(name = "pan_number", nullable = false, length = 12)
+	@Column(name = "pan_number", length = 12, columnDefinition = "varchar(12) default 'PENDING000'")
 	private String panNumber;
 
-	@Column(name = "employment_type", nullable = false)
+	@Column(name = "employment_type", columnDefinition = "varchar(60) default 'SALARIED'")
 	private String employmentType;
 
-	@Column(name = "monthly_income", nullable = false, precision = 15, scale = 2)
+	@Column(name = "monthly_income", precision = 15, scale = 2, columnDefinition = "numeric(15,2) default 0")
 	private BigDecimal monthlyIncome;
 
-	@Column(name = "loan_type", nullable = false)
+	@Column(name = "loan_type")
 	private String loanType;
 
-	@Column(name = "principal_amount", nullable = false, precision = 15, scale = 2)
+	@Column(name = "principal_amount", precision = 15, scale = 2)
 	private BigDecimal principalAmount;
 
-	@Column(name = "interest_rate", nullable = false, precision = 5, scale = 2)
+	@Column(name = "interest_rate", precision = 5, scale = 2)
 	private BigDecimal interestRate;
 
-	@Column(name = "tenure_months", nullable = false)
+	@Column(name = "tenure_months")
 	private Integer tenureMonths;
 
-	@Column(name = "monthly_emi", nullable = false, precision = 15, scale = 2)
+	@Column(name = "monthly_emi", precision = 15, scale = 2)
 	private BigDecimal monthlyEmi;
 
 	@Column(name = "purpose_collateral", length = 255)
 	private String purposeCollateral;
 
-	@Column(name = "applied_date", nullable = false)
+	@Column(name = "applied_date")
 	private LocalDate appliedDate;
 
-	@Column(name = "status", nullable = false)
+	@Column(name = "status", columnDefinition = "varchar(40) default 'PENDING_APPROVAL'")
 	private String status = "PENDING_APPROVAL";
 
 	public LoanApplication() {
