@@ -18,6 +18,21 @@ public class LoanApplication {
 	@Column(name = "account_number", nullable = false, length = 12)
 	private String accountNumber;
 
+	@Column(name = "applicant_name", nullable = false)
+	private String applicantName;
+
+	@Column(name = "mobile_number", nullable = false, length = 15)
+	private String mobileNumber;
+
+	@Column(name = "pan_number", nullable = false, length = 12)
+	private String panNumber;
+
+	@Column(name = "employment_type", nullable = false)
+	private String employmentType;
+
+	@Column(name = "monthly_income", nullable = false, precision = 15, scale = 2)
+	private BigDecimal monthlyIncome;
+
 	@Column(name = "loan_type", nullable = false)
 	private String loanType;
 
@@ -33,20 +48,8 @@ public class LoanApplication {
 	@Column(name = "monthly_emi", nullable = false, precision = 15, scale = 2)
 	private BigDecimal monthlyEmi;
 
-	@Column(name = "mobile_number", nullable = false, length = 15)
-	private String mobileNumber;
-
-	@Column(name = "pan_number", nullable = false, length = 12)
-	private String panNumber;
-
-	@Column(name = "employment_type", nullable = false)
-	private String employmentType;
-
-	@Column(name = "monthly_income", nullable = false, precision = 15, scale = 2)
-	private BigDecimal monthlyIncome;
-
-	@Column(name = "purpose_details", length = 300)
-	private String purposeDetails;
+	@Column(name = "purpose_collateral", length = 255)
+	private String purposeCollateral;
 
 	@Column(name = "applied_date", nullable = false)
 	private LocalDate appliedDate;
@@ -55,25 +58,6 @@ public class LoanApplication {
 	private String status = "PENDING_APPROVAL";
 
 	public LoanApplication() {
-	}
-
-	public LoanApplication(String loanNumber, String accountNumber, String loanType, BigDecimal principalAmount,
-			BigDecimal interestRate, Integer tenureMonths, BigDecimal monthlyEmi, String mobileNumber, String panNumber,
-			String employmentType, BigDecimal monthlyIncome, String purposeDetails) {
-		this.loanNumber = loanNumber;
-		this.accountNumber = accountNumber;
-		this.loanType = loanType;
-		this.principalAmount = principalAmount;
-		this.interestRate = interestRate;
-		this.tenureMonths = tenureMonths;
-		this.monthlyEmi = monthlyEmi;
-		this.mobileNumber = mobileNumber;
-		this.panNumber = panNumber;
-		this.employmentType = employmentType;
-		this.monthlyIncome = monthlyIncome;
-		this.purposeDetails = purposeDetails;
-		this.appliedDate = LocalDate.now();
-		this.status = "PENDING_APPROVAL";
 	}
 
 	public Long getId() {
@@ -94,6 +78,46 @@ public class LoanApplication {
 
 	public void setAccountNumber(String accountNumber) {
 		this.accountNumber = accountNumber;
+	}
+
+	public String getApplicantName() {
+		return applicantName;
+	}
+
+	public void setApplicantName(String applicantName) {
+		this.applicantName = applicantName;
+	}
+
+	public String getMobileNumber() {
+		return mobileNumber;
+	}
+
+	public void setMobileNumber(String mobileNumber) {
+		this.mobileNumber = mobileNumber;
+	}
+
+	public String getPanNumber() {
+		return panNumber;
+	}
+
+	public void setPanNumber(String panNumber) {
+		this.panNumber = panNumber;
+	}
+
+	public String getEmploymentType() {
+		return employmentType;
+	}
+
+	public void setEmploymentType(String employmentType) {
+		this.employmentType = employmentType;
+	}
+
+	public BigDecimal getMonthlyIncome() {
+		return monthlyIncome;
+	}
+
+	public void setMonthlyIncome(BigDecimal monthlyIncome) {
+		this.monthlyIncome = monthlyIncome;
 	}
 
 	public String getLoanType() {
@@ -136,44 +160,12 @@ public class LoanApplication {
 		this.monthlyEmi = monthlyEmi;
 	}
 
-	public String getMobileNumber() {
-		return mobileNumber;
+	public String getPurposeCollateral() {
+		return purposeCollateral;
 	}
 
-	public void setMobileNumber(String mobileNumber) {
-		this.mobileNumber = mobileNumber;
-	}
-
-	public String getPanNumber() {
-		return panNumber;
-	}
-
-	public void setPanNumber(String panNumber) {
-		this.panNumber = panNumber;
-	}
-
-	public String getEmploymentType() {
-		return employmentType;
-	}
-
-	public void setEmploymentType(String employmentType) {
-		this.employmentType = employmentType;
-	}
-
-	public BigDecimal getMonthlyIncome() {
-		return monthlyIncome;
-	}
-
-	public void setMonthlyIncome(BigDecimal monthlyIncome) {
-		this.monthlyIncome = monthlyIncome;
-	}
-
-	public String getPurposeDetails() {
-		return purposeDetails;
-	}
-
-	public void setPurposeDetails(String purposeDetails) {
-		this.purposeDetails = purposeDetails;
+	public void setPurposeCollateral(String purposeCollateral) {
+		this.purposeCollateral = purposeCollateral;
 	}
 
 	public LocalDate getAppliedDate() {

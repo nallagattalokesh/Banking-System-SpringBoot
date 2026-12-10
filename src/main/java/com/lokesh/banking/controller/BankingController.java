@@ -71,7 +71,7 @@ public class BankingController {
         return ResponseEntity.ok(bankingService.sendTransactionOtp(
                 req.get("accountNumber"),
                 req.get("mobileNumber"),
-                req.getOrDefault("purpose", "High-Value Transaction")
+                req.getOrDefault("purpose", "WITHDRAW")
         ));
     }
 
@@ -85,8 +85,8 @@ public class BankingController {
         return ResponseEntity.ok(bankingService.deposit(
                 String.valueOf(req.get("accountNumber")),
                 new BigDecimal(String.valueOf(req.get("amount"))),
-                req.get("mode") != null ? String.valueOf(req.get("mode")) : "UPI",
-                req.get("remark") != null ? String.valueOf(req.get("remark")) : ""
+                String.valueOf(req.getOrDefault("source", "Online Cash Deposit")),
+                String.valueOf(req.getOrDefault("remarks", ""))
         ));
     }
 
@@ -96,7 +96,7 @@ public class BankingController {
                 String.valueOf(req.get("accountNumber")),
                 new BigDecimal(String.valueOf(req.get("amount"))),
                 String.valueOf(req.get("pin")),
-                req.get("channel") != null ? String.valueOf(req.get("channel")) : "ATM",
+                String.valueOf(req.getOrDefault("purpose", "Cash Withdrawal")),
                 req.get("mobileNumber") != null ? String.valueOf(req.get("mobileNumber")) : null,
                 req.get("otp") != null ? String.valueOf(req.get("otp")) : null
         ));
@@ -109,6 +109,7 @@ public class BankingController {
                 String.valueOf(req.get("targetAccount")),
                 new BigDecimal(String.valueOf(req.get("amount"))),
                 String.valueOf(req.get("pin")),
+                String.valueOf(req.getOrDefault("remarks", "")),
                 req.get("mobileNumber") != null ? String.valueOf(req.get("mobileNumber")) : null,
                 req.get("otp") != null ? String.valueOf(req.get("otp")) : null
         ));
@@ -126,17 +127,6 @@ public class BankingController {
 
     @PostMapping("/loans/apply")
     public ResponseEntity<?> applyLoan(@RequestBody Map<String, Object> req) {
-        return ResponseEntity.ok(bankingService.applyForLoan(
-                String.valueOf(req.get("accountNumber")),
-                String.valueOf(req.get("loanType")),
-                new BigDecimal(String.valueOf(req.get("principal"))),
-                Integer.parseInt(String.valueOf(req.get("tenureMonths"))),
-                String.valueOf(req.get("mobileNumber")),
-                String.valueOf(req.get("panNumber")),
-                String.valueOf(req.get("employmentType")),
-                new BigDecimal(String.valueOf(req.get("monthlyIncome"))),
-                req.get("purposeDetails") != null ? String.valueOf(req.get("purposeDetails")) : "",
-                String.valueOf(req.get("pin"))
-        ));
+        return ResponseEntity.ok(bankingService.applyForLoan(req));
     }
 }
