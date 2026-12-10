@@ -1,10 +1,12 @@
 package com.lokesh.banking.controller;
 
+import com.lokesh.banking.model.TransactionRecord;
 import com.lokesh.banking.service.BankingService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -17,45 +19,117 @@ public class BankingController {
         this.bankingService = bankingService;
     }
 
-    @GetMapping("/health")
-    public ResponseEntity<?> health() {
-        return ResponseEntity.ok(Map.of("status", "UP", "bank", "Lokesh Banking", "ifsc", "LOKB0001024"));
-    }
-
     @PostMapping("/auth/register")
     public ResponseEntity<?> register(@RequestBody Map<String, String> req) {
-        return ResponseEntity.ok(bankingService.registerUser(
+        Map<String, Object> result = bankingService.registerUser(
                 req.get("fullName"),
                 req.get("email"),
                 req.getOrDefault("accountType", "SAVINGS"),
                 req.get("password"),
                 req.get("pin")
-        ));
+        );
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/auth/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> req) {
-        return ResponseEntity.ok(bankingService.loginUser(req.get("email"), req.get("password")));
+        Map<String, Object> result = bankingService.loginUser(
+                req.get("email"),
+                req.get("password")
+        );
+        return ResponseEntity.ok(result);
     }
 
-    @GetMapping("/accounts/session/{accountNumber}")
-    public ResponseEntity<?> refreshSession(@PathVariable String accountNumber) {
-        return ResponseEntity.ok(bankingService.refreshAccountSession(accountNumber));
+    @PostMapping("/auth/logout")
+    public ResponseEntity<?> logout(@RequestBody(required = false) Map<String, String> req) {
+        String email = req != null ? req.get("email") : null;
+        String token = req != null ? req.get("sessionToken") : null;
+        return ResponseEntity.ok(bankingService.logoutUser(email, token));
     }
 
-    @PostMapping("/auth/change-pin")
-    public ResponseEntity<?> changePin(@RequestBody Map<String, String> req) {
-        return ResponseEntity.ok(bankingService.changePin(
-                req.get("loggedInAccount"),
-                req.get("enteredAccount"),
-                req.get("password"),
-                req.get("newPin")
-        ));
+    @GetMapping("/accounts/{accountNumber}/session")
+    public ResponseEntity<?> getAccountSession(
+            @PathVariable String accountNumber,
+            @RequestHeader(value = "X-Session-Token", required = false) String sessionToken) {
+        return ResponseEntity.ok(bankingService.refreshAccountSession(accountNumber, sessionToken));
+    }
+
+    @GetMapping("/accounts/{accountNumber}/transactions")
+    public ResponseEntity<?> getTransactions(@PathVariable String accountNumber) {
+        List<TransactionRecord> history = bankingService.getTransactionHistory(accountNumber);
+        return ResponseEntity.ok(history);
     }
 
     @GetMapping("/accounts/lookup/{accountNumber}")
     public ResponseEntity<?> lookupBeneficiary(@PathVariable String accountNumber) {
         return ResponseEntity.ok(bankingService.lookupBeneficiary(accountNumber));
+    }
+
+    @PostMapping("/accounts/send-otp")
+    public ResponseEntity<?> sendOtp(@RequestBody Map<String, String> req) {
+        return ResponseEntity.ok(bankingService.sendTransactionOtp(
+                req.get("accountNumber"),
+                req.get("mobileNumber"),
+                req.get("purpose")
+        ));
+    }
+
+    @PostMapping("/accounts/deposit")
+    public ResponseEntity<?> deposit(@RequestBody Map<String, Object> req) {
+        BigDecimal amount = new BigDecimal(String.valueOf(req.get("amount")));
+        String source = req.get("source") != null ? String.valueOf(req.get("source")) : "Online Deposit";
+        String remarks = req.get("remarks") != null ? String.valueOf(req.get("remarks")) : "";
+        return ResponseEntity.ok(bankingService.deposit(
+                String.valueOf(req.get("accountNumber")),
+                amount,
+                source,
+                remarks
+        ));
+    }
+
+    @PostMapping("/accounts/withdraw")
+    public ResponseEntity<?> withdraw(@RequestBody Map<String, Object> req) {
+        BigDecimal amount = new BigDecimal(String.valueOf(req.get("amount")));
+        String pin = String.valueOf(req.getOrDefault("pin", ""));
+        String purpose = String.valueOf(req.getOrDefault("purpose", ""));
+        String mobileNumber = String.valueOf(req.getOrDefault("mobileNumber", ""));
+        String otp = String.valueOf(req.getOrDefault("otp", ""));
+        return ResponseEntity.ok(bankingService.withdraw(
+                String.valueOf(req.get("accountNumber")),
+                amount,
+                pin,
+                purpose,
+                mobileNumber,
+                otp
+        ));
+    }
+
+    @PostMapping("/accounts/transfer")
+    public ResponseEntity<?> transfer(@RequestBody Map<String, Object> req) {
+        BigDecimal amount = new BigDecimal(String.valueOf(req.get("amount")));
+        String pin = String.valueOf(req.getOrDefault("pin", ""));
+        String remarks = String.valueOf(req.getOrDefault("remarks", ""));
+        String mobileNumber = String.valueOf(req.getOrDefault("mobileNumber", ""));
+        String otp = String.valueOf(req.getOrDefault("otp", ""));
+        return ResponseEntity.ok(bankingService.transfer(
+                String.valueOf(req.get("sourceAccountNumber")),
+                String.valueOf(req.get("targetAccountNumber")),
+                amount,
+                pin,
+                remarks,
+                mobileNumber,
+                otp
+        ));
+    }
+
+    @PostMapping("/accounts/change-pin")
+    public ResponseEntity<?> changePin(@RequestBody Map<String, String> req) {
+        return ResponseEntity.ok(bankingService.changePin(
+                req.get("loggedInAccountNumber"),
+                req.get("enteredAccountNumber"),
+                req.get("password"),
+                req.get("newPin")
+        ));
     }
 
     @PostMapping("/accounts/freeze")
@@ -66,67 +140,26 @@ public class BankingController {
         ));
     }
 
-    @PostMapping("/otp/send")
-    public ResponseEntity<?> sendOtp(@RequestBody Map<String, String> req) {
-        return ResponseEntity.ok(bankingService.sendTransactionOtp(
-                req.get("accountNumber"),
-                req.get("mobileNumber"),
-                req.getOrDefault("purpose", "WITHDRAW")
-        ));
-    }
-
-    @GetMapping("/transactions/history/{accountNumber}")
-    public ResponseEntity<?> history(@PathVariable String accountNumber) {
-        return ResponseEntity.ok(bankingService.getTransactionHistory(accountNumber));
-    }
-
-    @PostMapping("/transactions/deposit")
-    public ResponseEntity<?> deposit(@RequestBody Map<String, Object> req) {
-        return ResponseEntity.ok(bankingService.deposit(
-                String.valueOf(req.get("accountNumber")),
-                new BigDecimal(String.valueOf(req.get("amount"))),
-                String.valueOf(req.getOrDefault("source", "Online Cash Deposit")),
-                String.valueOf(req.getOrDefault("remarks", ""))
-        ));
-    }
-
-    @PostMapping("/transactions/withdraw")
-    public ResponseEntity<?> withdraw(@RequestBody Map<String, Object> req) {
-        return ResponseEntity.ok(bankingService.withdraw(
-                String.valueOf(req.get("accountNumber")),
-                new BigDecimal(String.valueOf(req.get("amount"))),
-                String.valueOf(req.get("pin")),
-                String.valueOf(req.getOrDefault("purpose", "Cash Withdrawal")),
-                req.get("mobileNumber") != null ? String.valueOf(req.get("mobileNumber")) : null,
-                req.get("otp") != null ? String.valueOf(req.get("otp")) : null
-        ));
-    }
-
-    @PostMapping("/transactions/transfer")
-    public ResponseEntity<?> transfer(@RequestBody Map<String, Object> req) {
-        return ResponseEntity.ok(bankingService.transfer(
-                String.valueOf(req.get("sourceAccount")),
-                String.valueOf(req.get("targetAccount")),
-                new BigDecimal(String.valueOf(req.get("amount"))),
-                String.valueOf(req.get("pin")),
-                String.valueOf(req.getOrDefault("remarks", "")),
-                req.get("mobileNumber") != null ? String.valueOf(req.get("mobileNumber")) : null,
-                req.get("otp") != null ? String.valueOf(req.get("otp")) : null
-        ));
-    }
-
-    @PostMapping("/fd/create")
-    public ResponseEntity<?> createFd(@RequestBody Map<String, Object> req) {
+    @PostMapping("/accounts/fd")
+    public ResponseEntity<?> createFixedDeposit(@RequestBody Map<String, Object> req) {
+        BigDecimal principal = new BigDecimal(String.valueOf(req.get("principalAmount")));
+        int tenureMonths = Integer.parseInt(String.valueOf(req.get("tenureMonths")));
+        String pin = String.valueOf(req.getOrDefault("pin", ""));
         return ResponseEntity.ok(bankingService.createFixedDeposit(
                 String.valueOf(req.get("accountNumber")),
-                new BigDecimal(String.valueOf(req.get("principal"))),
-                Integer.parseInt(String.valueOf(req.get("tenureMonths"))),
-                String.valueOf(req.get("pin"))
+                principal,
+                tenureMonths,
+                pin
         ));
     }
 
-    @PostMapping("/loans/apply")
+    @PostMapping("/accounts/loans/apply")
     public ResponseEntity<?> applyLoan(@RequestBody Map<String, Object> req) {
         return ResponseEntity.ok(bankingService.applyForLoan(req));
+    }
+
+    @PostMapping("/support/tickets")
+    public ResponseEntity<?> createSupportTicket(@RequestBody Map<String, String> req) {
+        return ResponseEntity.ok(bankingService.createSupportTicket(req));
     }
 }

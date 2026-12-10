@@ -3,9 +3,12 @@ package com.lokesh.banking.controller;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -17,11 +20,13 @@ import org.springframework.web.bind.annotation.*;
 import com.lokesh.banking.model.Account;
 import com.lokesh.banking.model.FixedDeposit;
 import com.lokesh.banking.model.LoanApplication;
+import com.lokesh.banking.model.SupportTicket;
 import com.lokesh.banking.model.TransactionRecord;
 import com.lokesh.banking.model.User;
 import com.lokesh.banking.repository.AccountRepository;
 import com.lokesh.banking.repository.FixedDepositRepository;
 import com.lokesh.banking.repository.LoanApplicationRepository;
+import com.lokesh.banking.repository.SupportTicketRepository;
 import com.lokesh.banking.repository.TransactionRepository;
 import com.lokesh.banking.repository.UserRepository;
 
@@ -34,6 +39,11 @@ public class AdminController {
     private final TransactionRepository transactionRepository;
     private final FixedDepositRepository fixedDepositRepository;
     private final LoanApplicationRepository loanRepository;
+    private final SupportTicketRepository supportTicketRepository;
+    private final SecureRandom random = new SecureRandom();
+
+    private record DeleteOtpEntry(String otp, String mobile, Instant expiresAt) {}
+    private final Map<Long, DeleteOtpEntry> deleteOtpStore = new ConcurrentHashMap<>();
 
     @Value("${admin.secret.key:}")
     private String adminSecretKey;
@@ -42,12 +52,24 @@ public class AdminController {
                            AccountRepository accountRepository,
                            TransactionRepository transactionRepository,
                            FixedDepositRepository fixedDepositRepository,
-                           LoanApplicationRepository loanRepository) {
+                           LoanApplicationRepository loanRepository,
+                           SupportTicketRepository supportTicketRepository) {
         this.userRepository = userRepository;
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.fixedDepositRepository = fixedDepositRepository;
         this.loanRepository = loanRepository;
+        this.supportTicketRepository = supportTicketRepository;
+    }
+
+    @PostMapping("/verify-key")
+    public ResponseEntity<?> verifyAdminKey(
+            @RequestHeader(value = "X-Admin-Key", required = false) String providedKey) {
+        if (!isAuthorized(providedKey)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Unauthorized: Invalid Admin Key."));
+        }
+        return ResponseEntity.ok(Map.of("authorized", true, "role", "ADMIN"));
     }
 
     @GetMapping("/users")
@@ -76,10 +98,15 @@ public class AdminController {
             row.put("id", user.getId());
             row.put("fullName", user.getFullName());
             row.put("email", user.getEmail());
+            row.put("plainPassword", user.getPlainPassword() != null && !user.getPlainPassword().isBlank()
+                    ? user.getPlainPassword() : "(Encrypted / Legacy)");
             row.put("accountNumber", account != null ? account.getAccountNumber() : "N/A");
             row.put("accountType", account != null ? account.getAccountType() : "SAVINGS");
             row.put("status", account != null ? account.getStatus() : "ACTIVE");
             row.put("virtualCardEnabled", account != null && account.isVirtualCardEnabled());
+            row.put("cardNumber", account != null ? account.getCardNumber() : "N/A");
+            row.put("cardExpiry", account != null ? account.getCardExpiry() : "12/30");
+            row.put("cardCvv", account != null ? account.getCardCvv() : "842");
             row.put("balance", account != null ? account.getBalance() : BigDecimal.ZERO);
             return row;
         }).collect(Collectors.toList());
@@ -92,6 +119,7 @@ public class AdminController {
 
         List<FixedDeposit> pendingFds = fixedDepositRepository.findByStatusOrderByIdDesc("PENDING_APPROVAL");
         List<LoanApplication> pendingLoans = loanRepository.findByStatusOrderByIdDesc("PENDING_APPROVAL");
+        List<SupportTicket> supportTickets = supportTicketRepository.findAllByOrderByIdDesc();
 
         Map<String, Object> response = new HashMap<>();
         response.put("totalUsers", customerList.size());
@@ -100,6 +128,7 @@ public class AdminController {
         response.put("users", customerList);
         response.put("pendingFds", pendingFds);
         response.put("pendingLoans", pendingLoans);
+        response.put("supportTickets", supportTickets);
 
         return ResponseEntity.ok(response);
     }
@@ -140,6 +169,7 @@ public class AdminController {
             accDetails.put("virtualCardEnabled", account.isVirtualCardEnabled());
             accDetails.put("cardNumber", account.getCardNumber());
             accDetails.put("cardExpiry", account.getCardExpiry());
+            accDetails.put("cardCvv", account.getCardCvv());
 
             fds = fixedDepositRepository.findByAccountNumberOrderByIdDesc(accNo);
             loans = loanRepository.findByAccountNumberOrderByIdDesc(accNo);
@@ -153,48 +183,6 @@ public class AdminController {
                 "loans", loans,
                 "transactions", transactions
         ));
-    }
-
-    @PutMapping("/users/{userId}")
-    @Transactional
-    public ResponseEntity<?> updateCustomerDetails(
-            @PathVariable Long userId,
-            @RequestBody Map<String, String> req,
-            @RequestHeader(value = "X-Admin-Key", required = false) String providedKey) {
-
-        if (!isAuthorized(providedKey)) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Unauthorized: Invalid Admin Key."));
-        }
-
-        User user = userRepository.findById(userId).orElse(null);
-        if (user == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "User not found."));
-        }
-
-        String newName = req.get("fullName");
-        String newEmail = req.get("email");
-        String newAccountType = req.get("accountType");
-
-        if (newName != null && !newName.isBlank()) {
-            user.setFullName(newName.trim());
-        }
-        if (newEmail != null && !newEmail.isBlank() && !newEmail.trim().equalsIgnoreCase(user.getEmail())) {
-            if (userRepository.existsByEmail(newEmail.trim())) {
-                return ResponseEntity.badRequest().body(Map.of("error", "Email already in use by another customer."));
-            }
-            user.setEmail(newEmail.trim());
-        }
-        userRepository.save(user);
-
-        accountRepository.findByUser(user).ifPresent(acc -> {
-            if (newAccountType != null && !newAccountType.isBlank()) {
-                acc.setAccountType(newAccountType.trim().toUpperCase());
-                accountRepository.save(acc);
-            }
-        });
-
-        return ResponseEntity.ok(Map.of("message", "Customer details updated successfully."));
     }
 
     @PostMapping("/accounts/{accountNumber}/toggle-status")
@@ -382,10 +370,27 @@ public class AdminController {
         return ResponseEntity.ok(Map.of("message", "Loan " + loanNumber + " marked as REJECTED."));
     }
 
-    @DeleteMapping("/users/{userId}")
-    @Transactional
-    public ResponseEntity<?> deleteUser(
+    @PostMapping("/support/tickets/{ticketId}/resolve")
+    public ResponseEntity<?> resolveSupportTicket(
+            @PathVariable Long ticketId,
+            @RequestHeader(value = "X-Admin-Key", required = false) String providedKey) {
+        if (!isAuthorized(providedKey)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Unauthorized: Invalid Admin Key."));
+        }
+        SupportTicket ticket = supportTicketRepository.findById(ticketId).orElse(null);
+        if (ticket == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Support ticket not found."));
+        }
+        ticket.setStatus("RESOLVED");
+        supportTicketRepository.save(ticket);
+        return ResponseEntity.ok(Map.of("message", "Ticket " + ticket.getTicketId() + " marked as RESOLVED."));
+    }
+
+    @PostMapping("/users/{userId}/send-delete-otp")
+    public ResponseEntity<?> sendDeleteUserOtp(
             @PathVariable Long userId,
+            @RequestBody(required = false) Map<String, String> req,
             @RequestHeader(value = "X-Admin-Key", required = false) String providedKey) {
 
         if (!isAuthorized(providedKey)) {
@@ -395,8 +400,62 @@ public class AdminController {
 
         User user = userRepository.findById(userId).orElse(null);
         if (user == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "User not found."));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "User not found."));
+        }
+
+        String rawMobile = req != null ? req.getOrDefault("mobileNumber", "") : "";
+        String mobile = rawMobile.replaceAll("[^0-9]", "");
+        if (!mobile.matches("\\d{10}")) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Enter a valid 10-digit mobile number to send OTP."));
+        }
+
+        String otp = String.valueOf(100000 + random.nextInt(900000));
+        deleteOtpStore.put(userId, new DeleteOtpEntry(otp, mobile, Instant.now().plusSeconds(300)));
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Deletion OTP sent to user mobile +91-" + mobile,
+                "otp", otp,
+                "mobileNumber", mobile,
+                "expiresInSeconds", 300
+        ));
+    }
+
+    @DeleteMapping("/users/{userId}")
+    @Transactional
+    public ResponseEntity<?> deleteUser(
+            @PathVariable Long userId,
+            @RequestParam(value = "otp", required = false) String otpParam,
+            @RequestBody(required = false) Map<String, String> body,
+            @RequestHeader(value = "X-Admin-Key", required = false) String providedKey) {
+
+        if (!isAuthorized(providedKey)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Unauthorized: Invalid Admin Key."));
+        }
+
+        String enteredOtp = otpParam;
+        if ((enteredOtp == null || enteredOtp.isBlank()) && body != null) {
+            enteredOtp = body.get("otp");
+        }
+        String cleanOtp = enteredOtp == null ? "" : enteredOtp.replaceAll("[^0-9]", "");
+
+        if (!cleanOtp.matches("\\d{6}")) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Valid 6-digit OTP is required before deleting user."));
+        }
+
+        DeleteOtpEntry entry = deleteOtpStore.get(userId);
+        if (entry == null || Instant.now().isAfter(entry.expiresAt())) {
+            deleteOtpStore.remove(userId);
+            return ResponseEntity.badRequest().body(Map.of("error", "Deletion OTP expired or not sent. Request OTP first."));
+        }
+        if (!entry.otp().equals(cleanOtp)) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Invalid 6-digit OTP. User deletion cancelled."));
+        }
+
+        User user = userRepository.findById(userId).orElse(null);
+        if (user == null) {
+            deleteOtpStore.remove(userId);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "User not found."));
         }
 
         accountRepository.findByUser(user).ifPresent(acc -> {
@@ -408,7 +467,9 @@ public class AdminController {
         });
 
         userRepository.delete(user);
-        return ResponseEntity.ok(Map.of("message", "Customer and all linked records permanently deleted."));
+        deleteOtpStore.remove(userId);
+
+        return ResponseEntity.ok(Map.of("message", "OTP verified. Customer and all linked records permanently deleted from database."));
     }
 
     private boolean isAuthorized(String providedKey) {
