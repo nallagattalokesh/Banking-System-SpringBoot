@@ -419,14 +419,20 @@ public class BankingService {
     }
 
     private BigDecimal resolveLoanInterestRate(String loanType) {
-        return switch (loanType.toUpperCase()) {
-            case "HOME_LOAN" -> new BigDecimal("8.50");
-            case "EDUCATION_LOAN" -> new BigDecimal("7.90");
-            case "GOLD_LOAN" -> new BigDecimal("8.25");
-            case "VEHICLE_LOAN" -> new BigDecimal("9.15");
-            case "BUSINESS_LOAN" -> new BigDecimal("10.50");
-            default -> new BigDecimal("11.25");
-        };
+        switch (loanType.toUpperCase()) {
+            case "HOME_LOAN":
+                return new BigDecimal("8.50");
+            case "EDUCATION_LOAN":
+                return new BigDecimal("7.90");
+            case "GOLD_LOAN":
+                return new BigDecimal("8.25");
+            case "VEHICLE_LOAN":
+                return new BigDecimal("9.15");
+            case "BUSINESS_LOAN":
+                return new BigDecimal("10.50");
+            default:
+                return new BigDecimal("11.25");
+        }
     }
 
     private BigDecimal computeMonthlyEmi(BigDecimal principal, BigDecimal annualRate, int months) {
